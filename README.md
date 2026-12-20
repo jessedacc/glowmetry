@@ -33,6 +33,9 @@ No overall attractiveness rating. The client is 13, so the app focuses on what h
 - **Intensity:** moves in a circuit run back to back with a few seconds to switch, with 15–30 s rest between rounds. Every rep follows a beat: 1 s up, 1 s squeeze, 2 s down (1 / 0.5 / 1.5 in the Intense phase). From the Build phase the last round of the main circuit is a burnout: hit the target, then keep going until the form breaks.
 - **Length:** about 20 minutes in week 1 at Hard, building to 30–35 by the end. Easy is 14–24 minutes, Max 30–40 (an extra round, more reps, shorter rests, burnouts and finishers from week 1). A level picked in Train overrides the questionnaire.
 - **Adjusts live and over time:** between rounds he taps Easy / Good / Too hard / Pain. Easy adds 3 reps (5 s on holds) to the remaining rounds straight away; Too hard takes them off. After the session, each circuit's last answer moves that circuit's moves up or down for next time. Pain stops the session and makes those moves easier.
+- **No two sessions the same:** each A or B session rotates the order of the moves, swaps in different hold and posture pairs, and runs the main circuit as straight sets, a ladder (reps climb each round), a drop (reps fall each round) or a slow-motion first round, in turn. Every third session the finisher becomes a **record attempt**: one all-out set of the main lift, with the record saved and charted. The daily routine changes its order every day.
+- **Music:** original beats generated on the phone (Auto mix, Energy, Trap, Phonk, Chill house, Lo-fi, or off), at 120 BPM so every rep lands on the beat. It drops to a breakdown in rests, builds into each set, hits on the first rep, changes style and key between parts, re-arranges itself every 16 seconds from a new seed each session, and gets quieter while the coach talks. Volume is in Settings.
+- **Coach voice with variety:** many versions of every line, form cues and praise mixed into the count, halfway / three left / last rep calls, and a "new record" call.
 - **Daily face & posture routine (about 10 minutes):** chin tucks, wall hold, tongue posture, correct swallow, nose breathing, squinch, even smile drill, jaw release, de-puff, neck stretch.
 - **Follow-along video for every session:** an animated figure in sync with each rep (up / squeeze / down), hold, switch and rest. Voice counts the reps, beeps mark each phase, the screen stays awake, and the next move is shown during switches and rests.
 - **Form guide for every exercise (33):** a looping animated demo, what it trains and why it helps, setup, step-by-step, form checkpoints, common mistakes with the fix, breathing, what you should feel, easier and harder versions, and when to stop. It opens from the exercise library, from any move on a session card (with today's dose), and from the Form guide button during a workout.
@@ -75,6 +78,8 @@ To update after a new version: close the app fully (swipe it away) and open it a
 | `form.js` | The full form guide for every exercise |
 | `exsheet.js` | Exercise guide sheet: looping demo and form guide |
 | `player.js` | Follow-along session player, with live round adjustments and burnouts |
+| `music.js` | Workout music generated on the phone: five styles at 120 BPM, locked to the session clock |
+| `lines.js` | The coach's lines in many versions, and rest-screen tips |
 | `train.js` | Train tab |
 | `db.js` | Storage |
 | `mesh.js` | MediaPipe canonical face mesh |

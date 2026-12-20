@@ -38,6 +38,7 @@ a{color:var(--num)}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 .muted{color:var(--muted)}.small{font-size:14px}.good{color:var(--good)}
 .eyebrow{font-size:14px;font-weight:600;letter-spacing:.02em;margin:0 0 8px;opacity:.85}
+.tagx{color:var(--num);font-weight:800}
 .lead{font-size:17px;max-width:46ch}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 button,.btn{font:600 16px/1.1 Archivo,system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;touch-action:manipulation}
@@ -229,7 +230,11 @@ dialog::backdrop{background:#0009}
 .pl-ctl{display:flex;gap:10px;align-items:center;padding:12px max(16px,env(safe-area-inset-left,0px)) 6px}
 .pl-ctl .icon-btn{border:1.5px solid var(--line);color:var(--ink);flex:none;width:54px;min-height:54px}
 #pl-play{flex:1;min-height:56px;font-size:18px}
-.pl-opt{display:flex;gap:8px;justify-content:center;padding:4px 16px calc(10px + var(--safeb))}
+.pl-opt{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;padding:4px 12px calc(10px + var(--safeb))}
+#pl-music{color:var(--num);border-color:var(--band)}
+#pl-music[aria-pressed=false]{color:var(--muted);border-color:currentColor}
+.pl-count{transform:scale(calc(1 + var(--beat,0) * .07));will-change:transform}
+#pl-stage{box-shadow:inset 0 0 0 calc(var(--beat,0) * 5px) var(--band)}
 .pl-opt button{min-height:36px;font-size:13px;padding:0 12px;border-width:1.5px;color:var(--muted)}
 .pl-opt button[aria-pressed=false]{text-decoration:line-through}
 
@@ -247,6 +252,9 @@ dialog::backdrop{background:#0009}
 .sw input:checked{background:var(--cobalt)}
 .sw input:checked::after{transform:translateX(20px)}
 .sw small{display:block;color:var(--muted);font-size:14px}
+.sw .sel{flex:none;font:600 15px Archivo,system-ui,sans-serif;min-height:40px;padding:0 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);max-width:46%}
+.sw input.rng{appearance:auto;-webkit-appearance:auto;width:46%;height:auto;background:none;accent-color:var(--cobalt)}
+.sw input.rng::after{display:none}
 .sheet-body details{border-top:1px solid var(--line);padding:4px 0}
 .sheet-body summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
 
@@ -435,6 +443,9 @@ dialog::backdrop{background:#0009}
 #pl-rpe #pl-rpe-n{font-weight:400;font-size:13px;color:var(--muted);margin:8px 0 0}
 #pl-done{width:100%;margin-top:8px}
 .pl.tight #pl-stage{max-height:30vh;min-height:150px}
+.pl.tight #pl-cue{font-size:18px;min-height:0}
+.pl.tight #pl-tip{font-size:15px}
+.pl.tight #pl-next{display:none}
 #pl-done[hidden]{display:none}
 .sess-part{margin:14px 0 0}
 .sess-part h4{margin:0 0 4px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
@@ -574,7 +585,7 @@ dialog::backdrop{background:#0009}
     <button class="primary" id="pl-done" hidden>Form broke · I'm done with this set</button>
   </div>
   <div class="pl-ctl"><button class="icon-btn" id="pl-back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 8 12l11 7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="primary" id="pl-play">Pause</button><button class="icon-btn" id="pl-skip" aria-label="Skip ahead"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l11 7-11 7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
-  <div class="pl-opt"><button id="pl-form">Form guide</button><button id="pl-voice" aria-pressed="true">Voice on</button><button id="pl-beep" aria-pressed="true">Beeps on</button></div>
+  <div class="pl-opt"><button id="pl-form">Form guide</button><button id="pl-voice" aria-pressed="true">Voice on</button><button id="pl-beep" aria-pressed="true">Beeps on</button><button id="pl-music" aria-pressed="true">♪ Auto mix</button></div>
 </dialog>
 
 <!-- exercise guide -->
@@ -593,10 +604,12 @@ dialog::backdrop{background:#0009}
   <div class="sheet-body">
     <label class="sw"><span>Voice guidance<small>Talks you through the scan and every workout</small></span><input type="checkbox" id="s-voice" checked></label>
     <label class="sw"><span>Beeps<small>Timing beeps in workouts</small></span><input type="checkbox" id="s-beeps" checked></label>
+    <div class="sw"><label for="s-music">Workout music<small>Original beats made live on the phone, in time with every rep. Auto mix picks a style for each part.</small></label><select id="s-music" class="sel"></select></div>
+    <div class="sw"><label for="s-mvol">Music volume<small id="s-mvol-out"></small></label><input type="range" id="s-mvol" class="rng" min="0" max="100" step="5"></div>
     <h3>Privacy</h3>
     <p class="muted">Everything happens on this phone: the face models run here, and photos, measurements and answers are saved only in this app. Nothing is uploaded. The coach is a built-in question flow, not an online chatbot.</p>
     <details><summary>How accurate is the scan?</summary><p class="muted">Every frame's head angle is measured, then the face is rebuilt in 3D from all the angles at once, with the phone's lens worked out from your own head turns. Sizes are scaled using your iris (about 11.7 mm in nearly everyone), so real sizes are good to about ±4%. Each number shows a 95% range from re-measuring with parts of the scan left out. It's a careful estimate, not a medical scan.</p></details>
-    <details><summary>About the training</summary><p class="muted">Circuits: two or three neck moves back to back with a few seconds to switch, short rests between rounds, then hold circuits and finishers. Every rep follows a beat (1 second up, 1 squeeze, 2 down), and "How was that round?" changes the next rounds straight away and the next session's dose. Bodyweight and hand-resistance only, built for a still-growing neck: no weights on the head, no neck harness, no bridges. Health answers can lock the hard moves until a doctor says it's fine.</p></details>
+    <details><summary>About the training</summary><p class="muted">Circuits: two or three neck moves back to back with a few seconds to switch, short rests between rounds, then hold circuits and finishers. Every rep follows a beat (1 second up, 1 squeeze, 2 down), and "How was that round?" changes the next rounds straight away and the next session's dose. Sessions rotate: the moves and their order change, the main circuit switches between straight sets, ladders, drops and a slow-motion round, and every third session ends with a record attempt. The music is generated on the phone at 120 beats a minute, the same beat as the reps. Bodyweight and hand-resistance only, built for a still-growing neck: no weights on the head, no neck harness, no bridges. Health answers can lock the hard moves until a doctor says it's fine.</p></details>
     <h3>Your data</h3>
     <p class="muted small" id="s-usage"></p>
     <button class="ghost danger" id="s-wipe" style="width:100%">Delete everything</button>

@@ -1,6 +1,6 @@
 // The Train tab: today's sessions, the 12-week program, tests, progress charts and the exercise library.
 import { MOVES } from './moves.js';
-import { PHASES, LEVELS, state, saveState, log, addLog, tests, addTest, weekOf, phaseOf, buildSession, today, adjustAfter, safety, todayISO, levelOf, doseText } from './program.js';
+import { PHASES, LEVELS, SCHEMES, state, saveState, log, addLog, tests, addTest, weekOf, phaseOf, buildSession, today, adjustAfter, saveRecords, safety, todayISO, levelOf, doseText } from './program.js';
 import { openPlayer } from './player.js';
 import { openExercise } from './exsheet.js';
 import { postureFromPhoto } from './analyze.js';
@@ -69,8 +69,9 @@ function onClick(e) {
     if (!st.start) begin(st, a);
     const ses = buildSession(b.dataset.start, { answers: a, st: state() });
     openPlayer(ses, {
+      records: state().rec || {},
       onPain: pi => adjustAfter(ses, { [pi]: 'pain' }),
-      onFinish: ({ secs, rpe }) => { adjustAfter(ses, rpe); addLog({ date: todayISO(), type: ses.type, week: ses.week, secs, rpe }); render(); },
+      onFinish: ({ secs, rpe, reps }) => { adjustAfter(ses, rpe); saveRecords(ses, reps); addLog({ date: todayISO(), type: ses.type, week: ses.week, secs, rpe, v: ses.variant }); render(); },
     });
   } else if (b.dataset.ex) {
     const id = b.dataset.ex;
@@ -113,7 +114,8 @@ function previewSession(id) {
 }
 // How a part of a session reads on its card, and the dose line for a move in it.
 function partHead(p) {
-  if (p.kind === 'circuit') return `${p.rounds} rounds, back to back · ${p.rest} s rest between rounds`;
+  if (p.kind === 'circuit') return `${p.rounds} rounds, back to back · ${p.rest} s rest between rounds${p.scheme && SCHEMES[p.scheme]?.head ? ` · ${SCHEMES[p.scheme].head}` : ''}`;
+  if (p.kind === 'challenge') return p.best ? `one all-out set · your record: ${p.best}` : 'one all-out set · your first record';
   if (p.kind === 'warm' || p.kind === 'cool') return `about ${Math.max(1, Math.round(p.moves.reduce((t, mv) => t + mv.n * (mv.sides ? 2 : 1), 0) / 60))} min, no breaks`;
   if (p.kind === 'finisher') return p.moves.length > 1 ? 'back to back, then you\'re done with the hard part' : 'one all-out set';
   if (p.kind === 'flow') return 'back to back';
@@ -148,7 +150,7 @@ export function render() {
   const sessCard = it => {
     const ses = buildSession(it.type, { answers: a, st, week: Math.max(1, wk || 1) });
     return `<article class="sess${it.done ? ' done' : ''}${it.type === 'D' ? ' daily' : ''}">
-<div class="sess-top"><div><p class="eyebrow">${it.type === 'D' ? 'Every day' : `Week ${Math.max(1, wk || 1)} · ${PHASES[ph].name}`}</p><h3>${esc(ses.name)}</h3><p class="muted">${esc(ses.sub)} · about ${ses.mins} min · ${new Set(ses.blocks.map(x => x.id)).size} exercises${ses.deload ? ' · lighter week' : ''}${it.done ? ' · <b>done today ✓</b>' : ''}</p></div>
+<div class="sess-top"><div><p class="eyebrow">${it.type === 'D' ? 'Every day' : `Week ${Math.max(1, wk || 1)} · ${PHASES[ph].name}`}${ses.tags?.length ? ` · <b class="tagx">${esc(ses.tags.join(' + '))}</b>` : ''}</p><h3>${esc(ses.name)}</h3><p class="muted">${esc(ses.sub)} · about ${ses.mins} min · ${new Set(ses.blocks.map(x => x.id)).size} exercises${ses.deload ? ' · lighter week' : ''}${it.done ? ' · <b>done today ✓</b>' : ''}</p></div>
 <button class="primary play" data-start="${it.type}" aria-label="Start ${esc(ses.name)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>${it.done ? 'Again' : 'Start'}</button></div>
 ${ses.parts.map(p => `<div class="sess-part"><h4>${esc(p.name)}<small>${esc(partHead(p))}</small></h4><ol class="sess-list">${p.moves.map(mv => `<li><button class="mv-row" data-ex="${mv.id}" data-dose="${esc(doseLine(p, mv))}" aria-label="${esc(MOVES[mv.id].name)}, ${esc(doseText(mv))}. Open the form guide"><span class="mv-btn">${thumb(mv.id)}</span><span><b>${esc(MOVES[mv.id].name)}</b><small>${esc(doseText(mv))}${mv.notes.length ? ` · ${esc(mv.notes[0])}` : ''}</small></span></button></li>`).join('')}</ol></div>`).join('')}
 <p class="small muted" style="margin:10px 0 0">Tap any exercise for its form guide.</p></article>`;
@@ -175,7 +177,9 @@ ${ses.parts.map(p => `<div class="sess-part"><h4>${esc(p.name)}<small>${esc(part
     <div class="charts"><figure><figcaption>Neck sessions per week</figcaption>${bars(L, days.length)}</figure>
     <figure><figcaption>Neck-flexor hold test</figcaption>${line(dnfT, { unit: ' s' })}</figure>
     <figure><figcaption>Neck size</figcaption>${line(neckT, { unit: ' cm' })}</figure>
-    <figure><figcaption>Head-forward angle</figcaption>${line(fhaT, { unit: '°', goodUp: false })}</figure></div>
+    <figure><figcaption>Head-forward angle</figcaption>${line(fhaT, { unit: '°', goodUp: false })}</figure>
+    ${[...new Set((st.recLog || []).map(r => r.id))].filter(id => MOVES[id]).map(id => `<figure><figcaption>Record attempts: ${esc(MOVES[id].name.toLowerCase())} · best ${st.rec?.[id] || 0}</figcaption>${line((st.recLog || []).filter(r => r.id === id).map(r => ({ v: r.n, label: shortDate(r.date) })), { unit: '' })}</figure>`).join('')}</div>
+    ${(st.recLog || []).length ? '' : '<p class="muted small">Every third neck session ends with a record attempt: one all-out set of the main lift. Your records show up here.</p>'}
   </section>
   <section class="tests"><h2>Tests ${testDue ? '<span class="tag">due</span>' : ''}</h2><p class="muted">Every 2 weeks. They show the changes a mirror can't.</p>
     <div class="test"><h3>1 · Neck-flexor hold</h3><p>Lie on your back, knees bent. Tuck your chin, lift your head 2 cm, and hold as long as you can with your chin tucked. Stop when the chin pokes up or your head drops.${dnfT.length ? ` Best: <b>${Math.max(...dnfT.map(x => x.v))} s</b>.` : ''} Typical adults reach 30–40 s.</p>

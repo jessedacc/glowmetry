@@ -7,7 +7,8 @@ import { buildPlan } from './advice.js';
 import { renderReport, destroyReport } from './report.js';
 import { putScan, getScan, allScans, delScan, putBlob, delBlobs, wipe, ls, KEYS, OLD_KEYS } from './db.js';
 import { initTrain, render as renderTrain } from './train.js';
-import { initPlayer } from './player.js';
+import { initPlayer, setMusicVolume } from './player.js';
+import { STYLES } from './music.js';
 import { initExercise } from './exsheet.js';
 import { tests } from './program.js';
 
@@ -16,7 +17,7 @@ const settings = () => ({ voice: true, beeps: true, ...(ls.get(KEYS.settings, {}
 const profile = () => ls.get(KEYS.profile, null);
 let current = null, scans = [], working = false;
 
-export const APP_VERSION = '2.2';
+export const APP_VERSION = '2.3';
 
 // ---------- updates ----------
 // A new version takes over right after the app opens or comes back to the front.
@@ -227,7 +228,14 @@ function showIntro() {
 }
 
 // ---------- settings ----------
-function syncSettings() { const s = settings(); $('s-voice').checked = s.voice; $('s-beeps').checked = s.beeps; }
+function syncSettings() {
+  const s = settings(); $('s-voice').checked = s.voice; $('s-beeps').checked = s.beeps;
+  $('s-music').value = s.music || 'auto';
+  const v = Math.round((s.musicVol ?? 0.7) * 100); $('s-mvol').value = v; $('s-mvol-out').textContent = `${v}%`;
+}
+$('s-music').innerHTML = STYLES.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+$('s-music').addEventListener('change', e => { const s = settings(); s.music = e.target.value; ls.set(KEYS.settings, s); });
+$('s-mvol').addEventListener('input', e => { const v = Number(e.target.value); $('s-mvol-out').textContent = `${v}%`; setMusicVolume(v / 100); });
 $('gear').addEventListener('click', async () => {
   syncSettings();
   $('s-usage').textContent = `${scans.length} scan${scans.length === 1 ? '' : 's'} saved on this phone.`;
