@@ -1,28 +1,46 @@
-// Offline support. App files: network first, cached copy when offline.
-// The pinned face model, engine and library never change: cache first.
-const CACHE = 'glowmetry-v4';
-const APP = ['./', 'index.html', 'app.js', 'track.js', 'move.js', 'analysis.js', 'mesh.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+// Offline support. App files: network first, so a fresh open always gets the latest version; cached copy when offline.
+// The face models, engine and fonts are pinned versions that never change: cache first, in a cache that survives app updates.
+const APP_CACHE = 'glowmetry-app-v5';
+const PIN_CACHE = 'glowmetry-pinned-v1';
+const APP = ['./', 'index.html', 'app.js', 'scanner.js', 'analyze.js', 'worker.js', 'measure.js', 'mesh.js', 'metrics.js', 'skin.js', 'mp.js', 'db.js',
+  'coach.js', 'advice.js', 'report.js', 'face3d.js', 'train.js', 'program.js', 'player.js', 'moves.js', 'rig.js',
+  'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const PINNED = ['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/', 'https://storage.googleapis.com/mediapipe-models/', 'https://fonts.gstatic.com/'];
+const pinned = url => PINNED.some(p => url.startsWith(p));
 
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(APP_CACHE).then(c => c.addAll(APP.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const pin = await caches.open(PIN_CACHE);
+    for (const key of await caches.keys()) {
+      if (key === APP_CACHE || key === PIN_CACHE) continue;
+      // keep model files an older version already downloaded, so nobody downloads them twice
+      try {
+        const old = await caches.open(key);
+        for (const req of await old.keys()) if (pinned(req.url)) { const res = await old.match(req); if (res) await pin.put(req, res); }
+      } catch {}
+      await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = req.url;
-  if (PINNED.some(p => url.startsWith(p))) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+  if (pinned(url)) {
+    e.respondWith(caches.open(PIN_CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) c.put(req, res.clone());
       return res;
-    })));
+    }))));
     return;
   }
   if (new URL(url).origin === location.origin || url.startsWith('https://fonts.googleapis.com/')) {
     e.respondWith(fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      if (res.ok) { const copy = res.clone(); caches.open(APP_CACHE).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('index.html'))));
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
   }
 });

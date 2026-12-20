@@ -1,7 +1,7 @@
 {
   "name": "Glowmetry",
   "short_name": "Glowmetry",
-  "description": "Private face-proportion scanner and glow-up planner.",
+  "description": "Private deep face scan, glow-up plan and neck & posture training.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
