@@ -9,6 +9,8 @@ A private face-proportion scanner and glow-up planner, built as a web app for on
 
 No ratings tiers, no paywall, and no attractiveness verdicts: the score is "closeness to typical proportions", and the page says so.
 
+**Still growing (under 18) mode** is on by default (How it works → Settings). Faces change a lot through the teens, so it hides the overall score, points progress at skin and habits, adds teen-specific sleep, skin, training and growth advice, and suggests rescanning every 2 to 3 months instead of daily.
+
 ## Privacy
 
 Photos are never uploaded. Scans, small photo thumbnails and habit ticks are saved only in this browser on this phone (Progress → Delete all my data clears them). The first scan downloads the face model (about 18 MB) from jsDelivr and Google; after that it is cached and works offline.

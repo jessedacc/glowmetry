@@ -57,6 +57,8 @@ nav a[aria-current=page]{background:#fff;color:#1820b8}
 .flag{display:inline-block;background:#ffffff22;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;margin-bottom:14px}
 .score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .score b{font-size:clamp(88px,13vw,150px);font-weight:800;line-height:.85;letter-spacing:-.04em}
+.score b.word{font-size:clamp(56px,9vw,104px);letter-spacing:-.03em;line-height:.95}
+.grow-note{background:var(--track);border-radius:16px;padding:14px 16px;margin:0 0 10px;font-weight:600}
 .score span{font-size:20px;font-weight:600;opacity:.9}
 .shape{font-size:clamp(22px,2.6vw,30px);font-weight:800;margin:16px 0 8px;line-height:1.15}
 .lead{font-size:17px;max-width:40ch;opacity:.92}
@@ -189,7 +191,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
       </figure>
       <div class="sum">
         <p class="flag" id="flag">Sample scan · take a selfie to get yours</p>
-        <div class="score"><b id="score">–</b><span>harmony score</span></div>
+        <div class="score"><b id="score">–</b><span id="score-label">harmony score</span></div>
         <p class="shape" id="shape">Reading the face map…</p>
         <p class="lead" id="lead"></p>
         <div class="actions">
@@ -303,6 +305,12 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
           <li>Photos and history stay in this browser. Clear them any time from Progress.</li>
         </ul>
       </section>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0">
+    <div class="wrap">
+      <h3>Settings</h3>
+      <label class="habit" style="max-width:680px"><input type="checkbox" id="opt-grow" checked><span>Still growing (under 18)<small>Hides the overall harmony score, which at this age mostly changes with growth rather than effort, and tailors the plan to teens. On by default.</small></span></label>
     </div>
   </div>
   <footer class="band" style="padding-block:24px">

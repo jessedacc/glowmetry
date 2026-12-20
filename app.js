@@ -8,7 +8,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
 };
-const KEY = { scans:'glowmetry.scans.v1', ticks:'glowmetry.ticks.v1', style:'glowmetry.style.v1' };
+const KEY = { scans:'glowmetry.scans.v1', ticks:'glowmetry.ticks.v1', style:'glowmetry.style.v1', grow:'glowmetry.grow.v1' };
+// Under-18 mode (default on): hides the overall score, which mostly moves with growth at this age, and tailors the plan.
+const growing = () => store.get(KEY.grow, true) !== false;
 const OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
 const SMILE_HIT = ['thirds','lipchin','lips','mouth','nose'];
 const SKIN = { id:'skin', name:'Skin evenness (beta)', lo:70, hi:100, min:30, max:100, fmt:v=>v.toFixed(0), low:'Uneven texture', high:'',
@@ -111,14 +113,26 @@ function show(rec, imgSrc) {
   if (imgSrc) set(imgSrc);
   else if (rec.img) { const im = new Image(); im.onload = () => set(im); im.src = rec.img; set(null); }
   else set(null);
-  $('flag').textContent = rec.sample ? 'Sample scan · take a selfie to get yours' : `Scanned ${fmtDate(rec.t)}${rec.expr ? ' · partial score (smiling)' : ''}`;
-  $('score').textContent = scoreRec(rec);
-  $('shape').textContent = `${SHAPES[rec.shape]} face · ${rec.m.sym.toFixed(0)}% symmetry`;
+  const g = growing();
+  $('flag').textContent = rec.sample ? 'Sample scan · take a selfie to get yours' : `Scanned ${fmtDate(rec.t)}${rec.expr && !g ? ' · partial score (smiling)' : ''}`;
+  $('score').textContent = g ? SHAPES[rec.shape] : scoreRec(rec);
+  $('score').classList.toggle('word', g);
+  $('score-label').textContent = g ? 'face shape' : 'harmony score';
+  $('shape').textContent = g ? `${rec.m.sym.toFixed(0)}% symmetry · skin ${rec.skin.score}` : `${SHAPES[rec.shape]} face · ${rec.m.sym.toFixed(0)}% symmetry`;
   $('lead').textContent = leadText(rec);
   renderMetrics(rec); renderChecks(rec); renderPlan();
 }
 
 function leadText(rec) {
+  if (growing()) {
+    let s = 'Your face keeps changing until your late teens, so this is a snapshot, not a verdict. Skin, sleep, hair and fitness are where you can make a difference now (see Plan).';
+    const prev = scans.filter(x => x.t < rec.t).pop();
+    if (!rec.sample && prev) {
+      const days = Math.round((rec.t - prev.t) / 864e5);
+      if (days < 45) s += ` Last scan was ${days} day${days === 1 ? '' : 's'} before this one: every 2 to 3 months is enough to see real change.`;
+    }
+    return s;
+  }
   const skip = skipOf(rec);
   const rated = METRICS.filter(m => !m.describe && !skip.includes(m.id));
   const inside = rated.filter(m => band(m, rec.m[m.id]) === 'in');
@@ -148,6 +162,7 @@ function renderMetrics(rec) {
   const sv = rec.skin.score, sb = band(SKIN, sv);
   rows.push(rangeRow(SKIN, sv, sb === 'in' ? 'Typical' : SKIN.low, sb === 'in'));
   rows.push(`<div class="m"><div><div class="nm">Face shape</div><div class="val">${esc(SHAPES[rec.shape])}</div></div><div></div><p class="about">From face length against cheek width, and jaw and forehead width against cheek width. Drives the hair and frame tips in Plan.</p></div>`);
+  if (growing()) rows.unshift('<p class="grow-note">Still growing: between now and about 18 the jaw widens, the nose and chin grow and the face gets longer, so these numbers will shift on their own. Use them to get to know your face, not to judge it.</p>');
   $('metrics').innerHTML = rows.join('');
 }
 
@@ -194,25 +209,30 @@ const SKIP = [
   ['Mewing for a new jaw', 'Tongue posture is fine as a habit, but there\'s no good evidence it reshapes the jaw in teens or adults. Don\'t clench or strain for it.'],
   ['Crash diets for a sharper jaw', '"Leanmaxxing" by under-eating harms energy, mood, skin and growth. Jaw definition comes with healthy training, sleep and time.'],
   ['Peptides, steroids and grey-market pills', 'Sold online as shortcuts, they carry real health risks and are never meant for teenagers.'],
+  ['Rating your face against others', 'Rating forums and "mogging" videos compare people with filtered, well-lit adult models. Faces keep changing until the late teens, so a rating now says little about later.'],
   ['DIY acid peels and harsh scrubs', 'Strong acids at home burn and scar. For stubborn acne, a pharmacist, GP or dermatologist has treatments that work.'],
 ];
 
-function style() { const v = store.get(KEY.style, 'b'); return ['m', 'f', 'b'].includes(v) ? v : 'b'; }
+function style() { const v = store.get(KEY.style, 'm'); return ['m', 'f', 'b'].includes(v) ? v : 'm'; }
 
 function renderPlan() {
   if (!cur) return;
-  const rec = cur, st = style(), h = HAIR[rec.shape], name = SHAPES[rec.shape].toLowerCase();
-  $('plan-lead').textContent = rec.sample
+  const rec = cur, st = style(), name = SHAPES[rec.shape].toLowerCase(), g = growing();
+  // While growing, beard tips become "later" tips.
+  const later = t => g && /beard/i.test(t) ? `Later, once facial hair comes in: ${t[0].toLowerCase()}${t.slice(1)}` : t;
+  const h = { ...HAIR[rec.shape], m: HAIR[rec.shape].m.map(later) };
+  $('plan-lead').textContent = (rec.sample
     ? `Built from the sample scan: ${name} face, skin evenness ${rec.skin.score}. Take a selfie and it rebuilds around you.`
-    : `Built from your ${fmtDate(rec.t)} scan: ${name} face, skin evenness ${rec.skin.score}. Small daily habits move the needle more than anything on this page.`;
+    : `Built from your ${fmtDate(rec.t)} scan: ${name} face, skin evenness ${rec.skin.score}.`)
+    + (g ? ' At your age, habits and growth do most of the work. This is how to help them along.' : rec.sample ? '' : ' Small daily habits move the needle more than anything on this page.');
   for (const k of ['m', 'f', 'b']) $('st-' + k).checked = k === st;
   const month = [['Week 1', 'Start the six daily habits. Aim for four a day.'], ['Week 2', `Get a cut that suits a ${name} face. Show the hair notes below to your barber or stylist.`],
-    ['Week 3', 'Grooming: brows, facial hair, and frames if you wear glasses.'], ['Week 4', 'Rescan in the same spot and light, then compare in Progress.']];
+    ['Week 3', 'Grooming: brows, facial hair, and frames if you wear glasses.'], ['Week 4', g ? 'Take a photo in the same spot and light to compare later. Rescan every 2 to 3 months, not every day.' : 'Rescan in the same spot and light, then compare in Progress.']];
   $('month').innerHTML = month.map(([w, t]) => `<li><b>${w}</b><span>${esc(t)}</span></li>`).join('');
   const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
   const hair = st === 'b' ? `<p style="margin:8px 0 0;font-weight:600">Masculine</p><ul>${li(h.m)}</ul><p style="margin:10px 0 0;font-weight:600">Feminine</p><ul>${li(h.f)}</ul>` : `<ul>${li(h[st])}</ul>`;
   const groom = [h.g];
-  if (st !== 'f') groom.push('Keep facial hair either clean-shaven or deliberately shaped; patchy in-between reads as unfinished.');
+  if (st !== 'f') groom.push(g ? 'Upper-lip fuzz is normal at your age. Leave it, or ask a parent to show you how to shave it properly with a fresh razor and shaving gel.' : 'Keep facial hair either clean-shaven or deliberately shaped; patchy in-between reads as unfinished.');
   if (st !== 'm') groom.push('Brush brows up and fill sparse spots lightly; follow your natural arch rather than thinning them.');
   groom.push('Tidy brows and a fresh haircut every 4 to 6 weeks are the fastest visible change.');
   const meas = [];
@@ -222,15 +242,23 @@ function renderPlan() {
   if (band(METRICS.find(m => m.id === 'thirds'), rec.m.thirds) === 'high' && !rec.expr) meas.push('Longer lower face: a bit of volume on top or at the sides keeps the face balanced.');
   if (rec.m.sym < 92) meas.push('Some asymmetry is normal. A side part on your fuller side and photos from your preferred side make the most of it.');
   if (!meas.length) meas.push('Your proportions are balanced, so focus on skin, hair and grooming; that\'s where visible change comes from.');
-  const skinTips = rec.skin.score < 70
+  const skinTips = g ? (rec.skin.score < 70
+    ? ['Breakouts are part of puberty for most teens, and they\'re very treatable.', 'Wash morning and night with a gentle cleanser, then a light oil-free moisturiser. Sunscreen when you\'re outside.', 'For spots, a benzoyl peroxide wash or gel (2.5 to 5%) works well. Start every other day, and keep it off towels and pillowcases, because it bleaches them.', 'If acne is painful, leaving marks, or not better after 2 to 3 months, ask a parent to book a doctor. Prescription treatments work.', 'Don\'t pick or squeeze: that\'s what leaves marks.']
+    : ['Skin reads fairly even. Keep it that way: gentle wash morning and night, light moisturiser, sunscreen when outside.', 'Breakouts often show up in the next few years. If spots appear, start a benzoyl peroxide wash early, and don\'t pick.'])
+    : rec.skin.score < 70
     ? ['Your scan picked up uneven texture. Common, and very treatable.', 'Keep it simple: gentle cleanser, moisturiser, sunscreen. Add one active at a time, such as benzoyl peroxide or adapalene for breakouts, and give it 8 to 12 weeks.', 'Ask a pharmacist or doctor if acne is painful, leaves marks or isn\'t shifting.', 'Change pillowcases weekly and keep phone screens clean.']
     : ['Skin reads fairly even. Protect it: daily sunscreen is the best long-term skin habit there is.', 'Gentle cleanser at night, moisturiser after. More products usually means more irritation.', 'If a spot flares up, spot-treat it; don\'t pick.'];
+  const body = g
+    ? ['At 13 to 14 you need 8 to 10 hours of sleep. Growth hormone is released mostly in deep sleep, so this one matters most.', 'Sport or bodyweight training (push-ups, pull-ups, squats, planks) three times a week builds shape safely. Learn good form from a coach or PE teacher before lifting heavy.', 'Eat enough: three proper meals plus snacks, protein at each meal, and milk, yoghurt or other calcium for growing bones. Skipping meals slows growth.', 'No supplements: protein powder isn\'t needed, and creatine, pre-workouts and "test boosters" aren\'t for under-18s.']
+    : ['Teens need 8 to 10 hours of sleep, adults 7 to 9. Under-slept faces look puffier and duller.', 'Strength training two or three times a week improves posture, shape and confidence.', 'Eat protein with every meal, plenty of fruit and veg, and don\'t skip meals.', 'Stand tall: posture changes how your face and jaw read in photos more than any exercise.'];
+  const longGame = ['Changes on its own by about 18: the jaw widens, the nose and chin grow, cheekbones show more, and the face gets longer and leaner.', 'Yours to control: skin, hair, teeth, posture, fitness, sleep and clothes.', 'Teeth: if they\'re crowded or your bite looks off, ask a parent about a dentist or orthodontist check. The early teens are the most common time for braces.', 'Clothes that fit well make a bigger difference than any face trick. Stand tall in them.'];
   const cards = [
+    ...(g ? [['Long game', 'What changes by itself, and what you control', `<ul>${li(longGame)}</ul>`]] : []),
     ['Hair', `Cuts for a ${name} face`, hair],
     ['Grooming', 'Frames, brows and facial hair', `<ul>${li(groom)}</ul>`],
     ['From your measurements', 'Small tweaks that suit you', `<ul>${li(meas)}</ul>`],
     ['Skin', 'A routine that fits in two minutes', `<ul>${li(skinTips)}</ul>`],
-    ['Body', 'Sleep, training and food', `<ul>${li(['Teens need 8 to 10 hours of sleep, adults 7 to 9. Under-slept faces look puffier and duller.', 'Strength training two or three times a week improves posture, shape and confidence.', 'Eat protein with every meal, plenty of fruit and veg, and don\'t skip meals.', 'Stand tall: posture changes how your face and jaw read in photos more than any exercise.'])}</ul>`],
+    ['Body', 'Sleep, training and food', `<ul>${li(body)}</ul>`],
     ['Photos', 'Look like yourself on camera', `<ul>${li(['Face a window; soft light from the front beats overhead light.', 'Camera at eye level or slightly above, held further away and zoomed in a little.', 'Relax your jaw, breathe out, then smile with your eyes.', 'Take ten and keep one. Everyone does.'])}</ul>`],
   ];
   $('plan-cards').innerHTML = cards.map(([k, t, b]) => `<section><p class="kicker">${esc(k)}</p><h3>${esc(t)}</h3>${b}</section>`).join('');
@@ -265,12 +293,15 @@ function renderProgress() {
   const real = scans.length > 0;
   const now = Date.now(), day = 864e5;
   const list = real ? [...scans].reverse() : [{ t: now - 7*day, s: 84 }, { t: now - 14*day, s: 82 }, { t: now - 21*day, s: 81 }];
-  const sc = r => r.s ?? scoreRec(r);
-  $('prog-sub').textContent = real ? 'Every scan on this device, newest first. Same light and angle each time gives the fairest comparison.' : 'Sample history · your scans replace it.';
-  const first = sc(list[list.length - 1]), last = sc(list[0]), diff = last - first;
-  $('prog-big').innerHTML = `<div><b>${list.length}</b>${real ? 'scans' : 'sample scans'}</div><div><b>${last}</b>latest score</div><div><b>${diff > 0 ? '+' : ''}${diff}</b>since first</div>`;
+  const g = growing(), sc = r => r.s ?? (g ? r.skin.score : scoreRec(r));
+  $('prog-sub').textContent = (real ? 'Every scan on this device, newest first.' : 'Sample history · your scans replace it.')
+    + (g ? ' Bars show skin evenness, the part of a face scan you can actually change. Every 2 to 3 months is plenty.' : ' Same light and angle each time gives the fairest comparison.');
+  const first = sc(list[list.length - 1]), last = sc(list[0]), diff = last - first, sign = diff > 0 ? '+' : '';
+  $('prog-big').innerHTML = g
+    ? `<div><b>${list.length}</b>${real ? 'scans' : 'sample scans'}</div><div><b>${streak(store.get(KEY.ticks, {}))}</b>day habit streak</div><div><b>${sign}${diff}</b>skin since first</div>`
+    : `<div><b>${list.length}</b>${real ? 'scans' : 'sample scans'}</div><div><b>${last}</b>latest score</div><div><b>${sign}${diff}</b>since first</div>`;
   $('rows').innerHTML = list.map(r => `<div class="row">${r.img ? `<img src="${esc(r.img)}" alt="">` : '<div class="ph"></div>'}<div>${esc(fmtDate(r.t))}${r.shape ? `<br><small class="muted">${esc(SHAPES[r.shape])} · skin ${esc(r.skin.score)}</small>` : ''}</div><div class="b"><i class="${real ? '' : 's'}" style="width:${sc(r)}%"></i></div><strong>${sc(r)}</strong></div>`).join('');
-  $('prog-hint').textContent = real && list.length === 1 ? 'Scan again in a week or two, in the same spot and light, to see a trend.' : '';
+  $('prog-hint').textContent = real && list.length === 1 ? (g ? 'Next scan in 2 to 3 months, in the same spot and light.' : 'Scan again in a week or two, in the same spot and light, to see a trend.') : '';
   const ticks = store.get(KEY.ticks, {}), d = new Date(), cells = [];
   d.setDate(d.getDate() - 27);
   for (let i = 0; i < 28; i++) {
@@ -404,6 +435,10 @@ for (const [b, f] of [['b-cam', 'f-cam'], ['b-up', 'f-up']]) {
   $(b).addEventListener('click', () => { landmarker().catch(() => {}); $(f).click(); });
   $(f).addEventListener('change', e => { const file = e.target.files[0]; e.target.value = ''; scan(file); });
 }
+
+// ---------- settings ----------
+$('opt-grow').checked = growing();
+$('opt-grow').addEventListener('change', e => { store.set(KEY.grow, e.target.checked); show(cur); renderProgress(); });
 
 // ---------- routing & start ----------
 const VIEWS = ['scan', 'plan', 'progress', 'how'];
