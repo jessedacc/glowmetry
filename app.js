@@ -1,5 +1,6 @@
 import { MESH_V, MESH_E } from './mesh.js';
 import { analyze, skinRead, harmony, band, METRICS, SHAPES } from './analysis.js';
+import { initTrack, renderTrain, renderSleep, renderTrackProgress, TRACK_KEYS } from './track.js';
 
 {
 const $ = id => document.getElementById(id);
@@ -210,6 +211,7 @@ const SKIP = [
   ['Crash diets for a sharper jaw', '"Leanmaxxing" by under-eating harms energy, mood, skin and growth. Jaw definition comes with healthy training, sleep and time.'],
   ['Peptides, steroids and grey-market pills', 'Sold online as shortcuts, they carry real health risks and are never meant for teenagers.'],
   ['Rating your face against others', 'Rating forums and "mogging" videos compare people with filtered, well-lit adult models. Faces keep changing until the late teens, so a rating now says little about later.'],
+  ['Jawline trainers and face yoga', 'Chewing gadgets and face workouts don\'t reshape the jaw, and jaw trainers can strain the jaw joint and cause pain. Posture and overall fitness do more.'],
   ['DIY acid peels and harsh scrubs', 'Strong acids at home burn and scar. For stubborn acne, a pharmacist, GP or dermatologist has treatments that work.'],
 ];
 
@@ -279,6 +281,11 @@ function streak(ticks) {
   while ((ticks[localDay(d)] || []).length >= 4) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
+function tickHabit(id) {
+  const ticks = store.get(KEY.ticks, {}), k = localDay(), set = new Set(ticks[k] || []);
+  set.add(id); ticks[k] = [...set]; store.set(KEY.ticks, ticks);
+  renderHabits();
+}
 $('habits').addEventListener('change', e => {
   const id = e.target.dataset.h; if (!id) return;
   const ticks = store.get(KEY.ticks, {}), k = localDay(), set = new Set(ticks[k] || []);
@@ -310,8 +317,9 @@ function renderProgress() {
     d.setDate(d.getDate() + 1);
   }
   $('cal').innerHTML = cells.join('');
+  renderTrackProgress();
   $('del-zone').innerHTML = !real ? '' : confirmDel
-    ? `<span>Delete all scans, photos and habit ticks from this device?</span><button type="button" class="primary" id="del-yes">Delete everything</button><button type="button" id="del-no">Keep</button>`
+    ? `<span>Delete all scans, photos, workouts, tests, sleep and habit ticks from this device?</span><button type="button" class="primary" id="del-yes">Delete everything</button><button type="button" id="del-no">Keep</button>`
     : `<button type="button" id="del">Delete all my data</button>`;
 }
 $('del-zone').addEventListener('click', e => {
@@ -320,8 +328,8 @@ $('del-zone').addEventListener('click', e => {
   if (id === 'del-no') confirmDel = false;
   if (id === 'del-yes') {
     confirmDel = false; scans = [];
-    try { localStorage.removeItem(KEY.scans); localStorage.removeItem(KEY.ticks); } catch {}
-    show(sampleRecord()); renderHabits();
+    try { for (const k of [KEY.scans, KEY.ticks, TRACK_KEYS.train, TRACK_KEYS.sleep]) localStorage.removeItem(k); } catch {}
+    show(sampleRecord()); renderHabits(); renderSleep();
   }
   renderProgress();
 });
@@ -441,16 +449,19 @@ $('opt-grow').checked = growing();
 $('opt-grow').addEventListener('change', e => { store.set(KEY.grow, e.target.checked); show(cur); renderProgress(); });
 
 // ---------- routing & start ----------
-const VIEWS = ['scan', 'plan', 'progress', 'how'];
+const VIEWS = ['scan', 'plan', 'train', 'progress', 'how'];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scan';
   for (const x of VIEWS) $('v-' + x).hidden = x !== v;
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (v === 'progress') renderProgress();
+  if (v === 'train') renderTrain();
+  if (v === 'plan') { renderHabits(); renderSleep(); }
   if (v === 'scan') requestAnimationFrame(drawStage);
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 
+initTrack({ tick: tickHabit });
 show(scans.length ? scans[scans.length - 1] : sampleRecord());
 renderHabits(); renderProgress(); route();
 // Ask the browser to keep saved scans even when storage runs low, and cache the app for offline use.
