@@ -4,7 +4,7 @@ A private face-proportion scanner and glow-up planner, built as a web app for on
 
 - **Scan:** take a selfie or pick a photo. Google's open-source MediaPipe face model maps 478 points on the face *on the phone*, then the app straightens the head pose in 3D and measures symmetry, facial thirds, lip-to-chin, eye spacing and tilt, lips, nose, mouth, jaw and face shape, plus a rough skin-evenness read.
 - **Plan:** hair, frames and grooming tips for the face shape, a simple skin routine, sleep and training basics, photo tips, a 4-week plan, a sleep log, and six daily habits with a streak.
-- **Train:** a daily face routine of about 8 minutes: chin tucks, a wall head hold, gentle tongue posture, nose breathing, cheek lifts, an eye smile, jaw release, a neck stretch and a morning de-puff. He ticks each one; 7 of 9 counts as a day. Holds get longer at level 2 (10 complete days) and level 3 (25). None of it changes bone: it trains posture, breathing, smile and a relaxed jaw.
+- **Train:** a daily face routine of about 8 minutes: chin tucks, a wall head hold, gentle tongue posture, nose breathing, cheek lifts, an eye smile, jaw release, a neck stretch and a morning de-puff. He ticks each one; 7 of 9 counts as a day. Holds get longer at level 2 (10 complete days) and level 3 (25). None of it changes bone: it trains posture, breathing, smile and a relaxed jaw. Every exercise has an animated follow-along demo (tap Play): it shows the move, counts reps and holds for his level with optional beeps, and offers to tick the exercise off at the end.
 - **Progress:** face-training days per week, how often each exercise was done in the last 28 days, sleep for the last 10 nights, every scan, and a 4-week habit calendar.
 - **Skip these:** the risky looksmaxxing "hacks" (bone smashing, crash diets, peptides, DIY peels) and why to avoid them.
 
@@ -31,6 +31,7 @@ Saved scans live with the Home Screen app. If it's deleted from the Home Screen,
 | `index.html` | Page layout and styles |
 | `app.js` | Screens, scanning, plan, habits, progress |
 | `track.js` | Face training routine, sleep log and their charts |
+| `move.js` | Animated demos and the follow-along player for each face exercise |
 | `analysis.js` | The measurements (pure functions) |
 | `mesh.js` | MediaPipe's canonical face mesh, used for pose correction and the sample scan |
 | `sw.js` | Offline cache |

@@ -18,9 +18,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#ffffff;--ink:#11131f;--muted:#575c78;--line:#e4e6f2;--track:#eef0fb;--cobalt:#2433f0;--cobalt-ink:#ffffff;
-  --peach:#ff9b71;--peach-ink:#c2410c;--band:#b9c0ff;--skipbg:#fff1ea;--stage:#141cc0;--card:#ffffff;--cardink:#11131f;--num:#2433f0}
+  --peach:#ff9b71;--peach-ink:#c2410c;--band:#b9c0ff;--skipbg:#fff1ea;--stage:#141cc0;--card:#ffffff;--cardink:#11131f;--num:#2433f0;--stagebg:#eef0fb}
 @media(prefers-color-scheme:dark){:root{--bg:#0c0d16;--ink:#eef0ff;--muted:#a6abca;--line:#262940;--track:#1b1d2e;--cobalt:#1820b8;
-  --peach-ink:#ffb08f;--band:#3a44c9;--skipbg:#22140e;--stage:#10168f;--card:#151830;--cardink:#eef0ff;--num:#8f9bff}}
+  --peach-ink:#ffb08f;--band:#3a44c9;--skipbg:#22140e;--stage:#10168f;--card:#151830;--cardink:#eef0ff;--num:#8f9bff;--stagebg:#454b7c}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -134,6 +134,35 @@ nav a[aria-current=page]{background:#fff;color:#1820b8}
 .hb .b{height:14px;border-radius:8px;background:var(--track);overflow:hidden}
 .hb .b i{display:block;height:100%;background:var(--num)}
 .hb b{text-align:right}
+.frow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
+.frow .habit{flex:1;border-top:0;min-width:0}
+.pl{width:44px;min-height:44px;padding:0;border-width:1.5px;flex:none;display:grid;place-items:center;color:var(--num)}
+.demo{display:block;position:relative;width:100%;aspect-ratio:16/10;min-height:0;padding:0;margin:0 0 14px;border:0;border-radius:20px;background:var(--stagebg);overflow:hidden}
+.demo .mvs{display:block;height:100%;width:auto;margin:0 auto}
+.demo-play{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:6px;padding:9px 14px 9px 11px;border-radius:999px;background:var(--peach);color:#1b0d05;font-weight:600}
+.mvs .mv-shirt{fill:var(--cobalt)}
+.mvs .mv-wall{fill:var(--line)}.mvs .mv-walle{stroke:var(--muted);stroke-width:2}
+.mvs .mv-guide{stroke:var(--peach-ink);stroke-width:1.5;stroke-dasharray:4 5;fill:none;opacity:.7}
+.mvs .mv-lens{fill:none;stroke:var(--peach-ink);stroke-width:1.3;stroke-dasharray:3 3}
+.mvs .mv-arw,.mvs .mv-zz path{stroke:var(--peach-ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mvs .mv-zz path{stroke-width:1.6}
+.mvs .mv-air{fill:var(--peach-ink)}
+.mvs .mv-ring{fill:var(--peach);fill-opacity:.12;stroke:var(--peach);stroke-width:2.5}
+dialog.mv{width:min(560px,100%);max-width:100%;max-height:100%;margin:auto auto 0;padding:14px 20px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog.mv::backdrop{background:rgba(6,8,28,.62)}
+.mv-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.mv-head h3{margin:0}
+.mv-x{width:44px;padding:0;font-size:26px;border-width:1.5px;flex:none}
+.mv-stage{background:var(--stagebg);border-radius:22px;display:grid;place-items:center;height:min(42dvh,340px)}
+.mv-stage .mvs{height:100%;width:auto;max-width:100%}
+.mv-cue{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;min-height:64px}
+.mv-cue b{font-size:20px;line-height:1.25}
+#mv-num{font-size:48px;font-weight:800;line-height:1;color:var(--num);font-variant-numeric:tabular-nums}
+.mv-sub{margin:2px 0 10px;font-size:15px}
+.mv-bar{height:8px;border-radius:5px;background:var(--track);overflow:hidden}.mv-bar i{display:block;height:100%;width:0;background:var(--num)}
+.mv-ctl{display:flex;gap:10px;margin-top:14px}.mv-ctl button{flex:1 1 0;padding:0 10px}
+.mv-tick{width:100%;margin-top:12px}.mv-ticked{margin:14px 0 0;text-align:center}
+.mv-how{margin:14px 0 0;font-size:15px}
+@media(min-width:601px){dialog.mv{margin:auto;border-radius:28px;padding-bottom:20px}}
 
 /* progress */
 .rows{display:grid;gap:0}
@@ -370,6 +399,18 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
   </footer>
 </section>
 </main>
+
+<dialog id="mv" class="mv" aria-labelledby="mv-title">
+  <div class="mv-head"><h3 id="mv-title">Demo</h3><button type="button" class="mv-x" id="mv-x" aria-label="Close demo">×</button></div>
+  <div class="mv-stage"><svg class="mvs" id="mv-svg" viewBox="0 12 200 188" role="img" aria-label="Animated demonstration"></svg></div>
+  <div class="mv-cue"><b id="mv-cue" aria-live="polite"></b><span id="mv-num" aria-hidden="true"></span></div>
+  <p class="muted mv-sub" id="mv-sub"></p>
+  <div class="mv-bar"><i id="mv-prog"></i></div>
+  <div class="mv-ctl"><button type="button" class="primary" id="mv-play">Pause</button><button type="button" id="mv-restart">Restart</button><button type="button" id="mv-sound" aria-pressed="true">Sound on</button></div>
+  <button type="button" class="primary mv-tick" id="mv-tick" hidden>Tick it off for today</button>
+  <p class="msg mv-ticked" id="mv-ticked" tabindex="-1" hidden>Ticked off for today ✓</p>
+  <p class="muted mv-how" id="mv-how"></p>
+</dialog>
 
 <script type="module" src="app.js"></script>
 </body>
