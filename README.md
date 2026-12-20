@@ -4,8 +4,8 @@ A private face-proportion scanner and glow-up planner, built as a web app for on
 
 - **Scan:** take a selfie or pick a photo. Google's open-source MediaPipe face model maps 478 points on the face *on the phone*, then the app straightens the head pose in 3D and measures symmetry, facial thirds, lip-to-chin, eye spacing and tilt, lips, nose, mouth, jaw and face shape, plus a rough skin-evenness read.
 - **Plan:** hair, frames and grooming tips for the face shape, a simple skin routine, sleep and training basics, photo tips, a 4-week plan, a sleep log, and six daily habits with a streak.
-- **Train:** a 5-minute daily posture routine, and two alternating 25-minute bodyweight workouts (A: push and legs, B: pull and legs). Each exercise has levels to move up through, and the app flags when he's ready for the next one. Plus a strength test every two weeks. Built for a 13 to 14 year old: no weights, form first.
-- **Progress:** workouts per week, sleep for the last 10 nights, strength-test charts, every scan, and a 4-week habit calendar.
+- **Train:** a daily face routine of about 8 minutes: chin tucks, a wall head hold, gentle tongue posture, nose breathing, cheek lifts, an eye smile, jaw release, a neck stretch and a morning de-puff. He ticks each one; 7 of 9 counts as a day. Holds get longer at level 2 (10 complete days) and level 3 (25). None of it changes bone: it trains posture, breathing, smile and a relaxed jaw.
+- **Progress:** face-training days per week, how often each exercise was done in the last 28 days, sleep for the last 10 nights, every scan, and a 4-week habit calendar.
 - **Skip these:** the risky looksmaxxing "hacks" (bone smashing, crash diets, peptides, DIY peels) and why to avoid them.
 
 No ratings tiers, no paywall, and no attractiveness verdicts: the score is "closeness to typical proportions", and the page says so.
@@ -14,7 +14,7 @@ No ratings tiers, no paywall, and no attractiveness verdicts: the score is "clos
 
 ## Privacy
 
-Photos are never uploaded. Scans, small photo thumbnails, workouts, tests, sleep and habit ticks are saved only in this browser on this phone (Progress → Delete all my data clears them). The first scan downloads the face model (about 18 MB) from jsDelivr and Google; after that it is cached and works offline.
+Photos are never uploaded. Scans, small photo thumbnails, face training, sleep and habit ticks are saved only in this browser on this phone (Progress → Delete all my data clears them). The first scan downloads the face model (about 18 MB) from jsDelivr and Google; after that it is cached and works offline.
 
 ## Put it on the iPhone
 
@@ -30,7 +30,7 @@ Saved scans live with the Home Screen app. If it's deleted from the Home Screen,
 | --- | --- |
 | `index.html` | Page layout and styles |
 | `app.js` | Screens, scanning, plan, habits, progress |
-| `track.js` | Workouts, posture routine, strength tests, sleep log and their charts |
+| `track.js` | Face training routine, sleep log and their charts |
 | `analysis.js` | The measurements (pure functions) |
 | `mesh.js` | MediaPipe's canonical face mesh, used for pose correction and the sample scan |
 | `sw.js` | Offline cache |

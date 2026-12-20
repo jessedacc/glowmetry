@@ -202,16 +202,16 @@ const HABITS = [
   { id:'wash', t:'Gentle cleanse, then moisturise', d:'Every night, and after sport.' },
   { id:'water', t:'Water through the day', d:'Keep a bottle with you.' },
   { id:'move', t:'Move for 30 minutes or more', d:'Sport, the gym, a walk: anything counts.' },
-  { id:'posture', t:'Posture check', d:'Shoulders back, chin level, screen at eye height.' },
+  { id:'posture', t:'Face routine', d:'7 of the 9 on the Train tab. Ticks itself when you get there.' },
   { id:'sleep', t:'Phone down 30 minutes before bed', d:'Sleep is the cheapest glow-up there is.' },
 ];
 const SKIP = [
   ['Bone smashing', 'Tapping or hitting the face to "build" bone causes bruising, fractures and nerve damage. It does not reshape anything.'],
-  ['Mewing for a new jaw', 'Tongue posture is fine as a habit, but there\'s no good evidence it reshapes the jaw in teens or adults. Don\'t clench or strain for it.'],
+  ['Hard mewing for a new jaw', 'Gentle tongue posture is in the Train routine as a resting habit. Pressing hard to "push the jaw forward" has no good evidence behind it and strains the jaw. Don\'t clench or force it.'],
   ['Crash diets for a sharper jaw', '"Leanmaxxing" by under-eating harms energy, mood, skin and growth. Jaw definition comes with healthy training, sleep and time.'],
   ['Peptides, steroids and grey-market pills', 'Sold online as shortcuts, they carry real health risks and are never meant for teenagers.'],
   ['Rating your face against others', 'Rating forums and "mogging" videos compare people with filtered, well-lit adult models. Faces keep changing until the late teens, so a rating now says little about later.'],
-  ['Jawline trainers and face yoga', 'Chewing gadgets and face workouts don\'t reshape the jaw, and jaw trainers can strain the jaw joint and cause pain. Posture and overall fitness do more.'],
+  ['Jawline trainers and chewing gadgets', 'Silicone jaw trainers and hours of hard gum don\'t reshape the jaw, and they can strain the jaw joint and cause pain and clicking. The gentle Train routine is all the jaw needs.'],
   ['DIY acid peels and harsh scrubs', 'Strong acids at home burn and scar. For stubborn acne, a pharmacist, GP or dermatologist has treatments that work.'],
 ];
 
@@ -318,8 +318,9 @@ function renderProgress() {
   }
   $('cal').innerHTML = cells.join('');
   renderTrackProgress();
-  $('del-zone').innerHTML = !real ? '' : confirmDel
-    ? `<span>Delete all scans, photos, workouts, tests, sleep and habit ticks from this device?</span><button type="button" class="primary" id="del-yes">Delete everything</button><button type="button" id="del-no">Keep</button>`
+  const anyData = real || [KEY.ticks, ...Object.values(TRACK_KEYS)].some(k => { try { return localStorage.getItem(k) != null; } catch { return false; } });
+  $('del-zone').innerHTML = !anyData ? '' : confirmDel
+    ? `<span>Delete all scans, photos, face training, sleep and habit ticks from this device?</span><button type="button" class="primary" id="del-yes">Delete everything</button><button type="button" id="del-no">Keep</button>`
     : `<button type="button" id="del">Delete all my data</button>`;
 }
 $('del-zone').addEventListener('click', e => {
@@ -328,7 +329,7 @@ $('del-zone').addEventListener('click', e => {
   if (id === 'del-no') confirmDel = false;
   if (id === 'del-yes') {
     confirmDel = false; scans = [];
-    try { for (const k of [KEY.scans, KEY.ticks, TRACK_KEYS.train, TRACK_KEYS.sleep]) localStorage.removeItem(k); } catch {}
+    try { for (const k of [KEY.scans, KEY.ticks, ...Object.values(TRACK_KEYS)]) localStorage.removeItem(k); } catch {}
     show(sampleRecord()); renderHabits(); renderSleep();
   }
   renderProgress();

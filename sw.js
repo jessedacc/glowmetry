@@ -1,6 +1,6 @@
 // Offline support. App files: network first, cached copy when offline.
 // The pinned face model, engine and library never change: cache first.
-const CACHE = 'glowmetry-v2';
+const CACHE = 'glowmetry-v3';
 const APP = ['./', 'index.html', 'app.js', 'track.js', 'analysis.js', 'mesh.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const PINNED = ['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/', 'https://storage.googleapis.com/mediapipe-models/', 'https://fonts.gstatic.com/'];
 

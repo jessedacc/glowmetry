@@ -114,25 +114,8 @@ nav a[aria-current=page]{background:#fff;color:#1820b8}
 
 /* train & tracking */
 .big.tw{margin:18px 0 10px;gap:28px}.big.tw b{color:#fff}.big.tw div{color:#ffffffd9}
-.moves{margin:6px 0 0;padding-left:22px}
-.moves li{padding:7px 0;border-top:1px solid var(--line)}
-.moves small{display:block;color:var(--muted);font-size:14px}
-.seg.light{background:var(--track)}.seg.light span{color:var(--ink)}.seg.light input:checked+span{background:var(--cobalt);color:#fff}
 .seg input:focus-visible+span{outline:3px solid var(--peach);outline-offset:2px}
-.ex{padding:16px 0;border-top:1px solid var(--line)}
-.ex-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}.ex-h h3{margin:0 6px 0 0}
-.ex .tag,.ex-h .tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--track);color:var(--ink)}
-.ex-h .tag.in{background:var(--cobalt);color:#fff}
-.ex p{margin:0 0 10px;font-size:15px}
-.ex-c{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center}
-.ex-c label,.tst span:last-child{display:flex;align-items:center;gap:8px;font-weight:600}
-select,input[type=number]{font:16px Archivo,system-ui,sans-serif;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink);max-width:100%}
-input[type=number]{width:84px}
-select:focus-visible,input[type=number]:focus-visible{outline:3px solid var(--peach);outline-offset:1px}
-.tests{display:grid;gap:0;margin:8px 0 6px}
-.tst{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
-.tst small{display:block;font-size:14px;font-weight:400}
-.msg{font-weight:600;color:var(--peach-ink)}
+.cards .muted{font-size:15px}
 .sleep{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .sleep small{display:block;font-size:14px}
 .step{display:flex;align-items:center;gap:10px}
@@ -146,9 +129,11 @@ select:focus-visible,input[type=number]:focus-visible{outline:3px solid var(--pe
 .vbt i.hit{background:var(--num)}
 .vbv{font-size:13px;font-weight:700;min-height:18px;white-space:nowrap}
 .vbl{font-size:13px;color:var(--muted);white-space:nowrap}
-.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.tgrid .vb{height:110px;gap:4px}
-.tname{margin:6px 0 0;font-size:15px}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .b{height:14px;border-radius:8px;background:var(--track);overflow:hidden}
+.hb .b i{display:block;height:100%;background:var(--num)}
+.hb b{text-align:right}
 
 /* progress */
 .rows{display:grid;gap:0}
@@ -301,40 +286,23 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
   <div class="plan-hero band">
     <div class="wrap">
       <div>
-        <h2>Training</h2>
-        <p class="lead">Three 25-minute workouts a week and a 5-minute posture routine every day. Bodyweight only and built for his age: good form first, then more reps, then the next level.</p>
+        <h2>Face training</h2>
+        <p class="lead">About 8 minutes a day, built around chin tucks. No exercise changes bone. These train the posture, breathing, smile and relaxed jaw that change how your face looks in person and in photos.</p>
         <div class="big tw" id="train-big"></div>
-        <p class="note">Rest a day between workouts. Burning muscles are fine; sharp or joint pain means stop. A sports practice or PE lesson counts as a workout.</p>
+        <p class="note" id="lvl-note"></p>
+        <p class="note">Gentle, always: no pushing hard, no clenching. Stop anything that hurts or clicks, and tell a parent if your jaw hurts often.</p>
       </div>
       <div class="today">
-        <div class="today-head"><h3 style="margin:0">Posture, 5 minutes</h3><div style="text-align:right"><div class="streak" id="post-streak">0</div><small class="muted">day streak</small></div></div>
-        <ol class="moves" id="posture"></ol>
-        <button type="button" class="primary" id="post-done" style="width:100%;margin-top:12px">Mark done for today</button>
+        <div class="today-head"><h3 style="margin:0">Today</h3><div style="text-align:right"><div class="streak" id="face-count">0/9</div><small class="muted">a day counts at 7</small></div></div>
+        <div id="face-list"></div>
       </div>
     </div>
   </div>
   <div class="band">
     <div class="wrap">
-      <div class="sect-head">
-        <div><h2 id="sess-title">Session A</h2><p class="muted" id="sess-sub"></p></div>
-        <div class="seg light" role="radiogroup" aria-label="Workout">
-          <label><input type="radio" name="sess" id="ss-A" value="A"><span>A · Push</span></label>
-          <label><input type="radio" name="sess" id="ss-B" value="B"><span>B · Pull</span></label>
-        </div>
-      </div>
-      <p><b>Warm up, 5 minutes:</b> 1 minute of jumping jacks, 10 arm circles each way, 10 squats, 5 inchworms.</p>
-      <div id="exs"></div>
-      <p style="margin-top:16px"><b>Cool down:</b> hip flexor, doorway chest and hamstring stretches, 30 seconds each.</p>
-      <div class="actions" style="align-items:center"><button type="button" class="primary" id="sess-done">Finish and save workout</button><span id="sess-msg" class="msg" role="status"></span></div>
-    </div>
-  </div>
-  <div class="band" style="padding-top:0">
-    <div class="wrap">
-      <h2>Strength test</h2>
-      <p class="muted" id="test-due"></p>
-      <p class="muted">Every two weeks, at the start of a workout while fresh. One all-out set of each, good form only.</p>
-      <div class="tests" id="tests-form"></div>
-      <div class="actions" style="align-items:center"><button type="button" class="btn" id="test-save">Save test</button><span id="test-msg" class="msg" role="status"></span></div>
+      <h2>How to do each one</h2>
+      <p class="muted" style="margin-bottom:24px">Times and reps match your level. Do them in any order, any time of day; mornings are easiest to remember.</p>
+      <div class="cards" id="face-how"></div>
     </div>
   </div>
 </section>
