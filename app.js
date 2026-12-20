@@ -16,8 +16,19 @@ const settings = () => ({ voice: true, beeps: true, ...(ls.get(KEYS.settings, {}
 const profile = () => ls.get(KEYS.profile, null);
 let current = null, scans = [], working = false;
 
+export const APP_VERSION = '2.2';
+
+// ---------- updates ----------
+// A new version takes over right after the app opens or comes back to the front.
+// Reload into it straight away, unless a scan, the questions or a workout is in progress: then at the next safe moment.
+const busyNow = () => document.body.classList.contains('locked') || document.body.classList.contains('pl-open') || !!document.querySelector('dialog[open]');
+let pendingReload = false;
+function reloadWhenFree() { if (busyNow()) pendingReload = true; else location.reload(); }
+const checkUpdate = async () => { try { await (await navigator.serviceWorker.getRegistration())?.update(); } catch {} };
+
 // ---------- tabs ----------
 function show(tab, { scroll = true } = {}) {
+  if (pendingReload && !busyNow()) { try { sessionStorage.setItem('glow.tab', tab); } catch {} location.reload(); return; }
   for (const t of ['scan', 'train']) {
     $('v-' + t).hidden = t !== tab;
     $('tab-' + t).setAttribute('aria-selected', String(t === tab));
@@ -224,6 +235,15 @@ $('gear').addEventListener('click', async () => {
   try { const est = await navigator.storage?.estimate?.(); if (est?.usage) $('s-usage').textContent += ` The app uses about ${Math.max(1, Math.round(est.usage / 1048576))} MB, face models included.`; } catch {}
 });
 $('set-x').addEventListener('click', () => $('set').close());
+$('s-ver').textContent = `Glowmetry ${APP_VERSION} · face and body models: MediaPipe (Apache 2.0)`;
+$('s-update').addEventListener('click', async () => {
+  if (!navigator.onLine) { $('s-update-out').textContent = 'You\'re offline. Connect to the internet, then try again.'; return; }
+  $('s-update').disabled = true; $('s-update').textContent = 'Checking…';
+  await checkUpdate();
+  // drop the app's own cached files (never the face models), then load everything fresh
+  try { for (const k of await caches.keys()) if (k.startsWith('glowmetry-app-')) await caches.delete(k); } catch {}
+  location.reload();
+});
 $('set').addEventListener('click', e => { if (e.target === $('set')) $('set').close(); });
 $('s-voice').addEventListener('change', e => { const s = settings(); s.voice = e.target.checked; ls.set(KEYS.settings, s); setVoice(s.voice); syncCamVoice(); });
 $('s-beeps').addEventListener('change', e => { const s = settings(); s.beeps = e.target.checked; ls.set(KEYS.settings, s); });
@@ -245,6 +265,16 @@ async function boot() {
   if (scans.length) await showScan(scans[0]); else showIntro();
   let tab = 'scan'; try { tab = sessionStorage.getItem('glow.tab') || 'scan'; } catch {}
   show(tab === 'train' ? 'train' : 'scan', { scroll: false });
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    let had = !!navigator.serviceWorker.controller;   // the very first install takes over without a reload
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) reloadWhenFree(); had = true; });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+    let hiddenAt = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      if (pendingReload && !busyNow()) { location.reload(); return; }
+      if (Date.now() - hiddenAt > 60000) checkUpdate();
+    });
+  }
 }
 boot();

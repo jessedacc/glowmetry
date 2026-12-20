@@ -1,6 +1,6 @@
 // Offline support. App files: network first, so a fresh open always gets the latest version; cached copy when offline.
 // The face models, engine and fonts are pinned versions that never change: cache first, in a cache that survives app updates.
-const APP_CACHE = 'glowmetry-app-v6';
+const APP_CACHE = 'glowmetry-app-v7';
 const PIN_CACHE = 'glowmetry-pinned-v1';
 const APP = ['./', 'index.html', 'app.js', 'scanner.js', 'analyze.js', 'worker.js', 'measure.js', 'mesh.js', 'metrics.js', 'skin.js', 'mp.js', 'db.js',
   'coach.js', 'advice.js', 'report.js', 'face3d.js', 'train.js', 'program.js', 'player.js', 'moves.js', 'rig.js', 'form.js', 'exsheet.js',
@@ -38,7 +38,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (new URL(url).origin === location.origin || url.startsWith('https://fonts.googleapis.com/')) {
-    e.respondWith(fetch(req).then(res => {
+    // no-cache: always ask the server (a cheap "not modified" when nothing changed), so an update shows on the next open
+    const fresh = new URL(url).origin === location.origin ? fetch(req, { cache: 'no-cache' }) : fetch(req);
+    e.respondWith(fresh.then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(APP_CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
