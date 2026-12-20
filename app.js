@@ -8,6 +8,7 @@ import { renderReport, destroyReport } from './report.js';
 import { putScan, getScan, allScans, delScan, putBlob, delBlobs, wipe, ls, KEYS, OLD_KEYS } from './db.js';
 import { initTrain, render as renderTrain } from './train.js';
 import { initPlayer } from './player.js';
+import { initExercise } from './exsheet.js';
 import { tests } from './program.js';
 
 const $ = id => document.getElementById(id);
@@ -238,6 +239,7 @@ $('s-wipe').addEventListener('click', async () => {
 // ---------- start ----------
 async function boot() {
   initPlayer();
+  initExercise();
   initTrain(() => { const a = { ...(profile() || {}), ...(current?.answers || {}) }; delete a._partial; return a; });
   try { scans = await allScans(); } catch { scans = []; }
   if (scans.length) await showScan(scans[0]); else showIntro();

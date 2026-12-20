@@ -410,6 +410,42 @@ dialog::backdrop{background:#0009}
 .lib-it{flex-direction:column;align-items:stretch;gap:6px;border:1px solid var(--line);border-radius:16px;padding:6px 6px 8px;min-height:0;font-size:13px;line-height:1.2;background:var(--card)}
 .lib-it .thumb{height:72px;background:var(--stagebg);border-radius:11px}
 
+/* exercise guide */
+.ex-stage{background:var(--stagebg);border-radius:20px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;margin:2px 0 12px}
+.ex-stage svg{width:100%;height:100%;display:block}
+#ex-play{width:100%;gap:8px}
+#ex-play[hidden]{display:none}
+.ex-meta{margin:14px 0 6px;font-weight:600}
+.ex-meta .tag{margin-right:6px}
+.ex-dose{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.ex-dose b{font-size:13px;color:var(--muted);font-weight:700}
+.ex-steps{padding-left:22px;margin:0}
+.ex-steps li{margin-bottom:6px}
+.ex-ok,.ex-bad{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ex-ok li{padding-left:28px;position:relative}
+.ex-ok li::before{content:"✓";position:absolute;left:4px;top:0;font-weight:800;color:var(--good)}
+.ex-bad li{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:8px 10px 8px 34px;position:relative}
+.ex-bad li::before{content:"✗";position:absolute;left:12px;top:8px;font-weight:800;color:var(--bad)}
+.ex-bad .x{font-weight:700}
+.ex-bad .v{color:var(--muted)}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 16px;margin-top:6px}
+.ex-grid h4{margin:12px 0 2px;font-size:15px}
+.ex-grid p{margin:0}
+.ex-stop{background:var(--warnbg);border-radius:14px;padding:10px 12px;margin-top:16px}
+#pl-rpe #pl-rpe-n{font-weight:400;font-size:13px;color:var(--muted);margin:8px 0 0}
+#pl-done{width:100%;margin-top:8px}
+.pl.tight #pl-stage{max-height:30vh;min-height:150px}
+#pl-done[hidden]{display:none}
+.sess-part{margin:14px 0 0}
+.sess-part h4{margin:0 0 4px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.sess-part h4 small{font-weight:500;color:var(--muted);font-size:13px}
+.sess-list li button.mv-row{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:0;padding:4px 0;border:0;border-radius:14px;background:none;color:inherit;text-align:left;font:inherit}
+.sess-list li button.mv-row .mv-btn{pointer-events:none}
+.sess-list li{padding:0}
+.lib-h{font-size:15px;margin:16px 0 8px}
+.lib-it small{color:var(--muted);font-size:12px}
+.beat{font-variant-numeric:tabular-nums}
+
 /* figure art */
 .glow{fill:#ff6a3d;filter:blur(3px);opacity:.85}
 .pr-bed{fill:var(--bed)}.pr-bedb{fill:var(--bedb)}.pr-floor{stroke:var(--bedb);stroke-width:3}.pr-wall{fill:var(--wall)}.pr-walle{stroke:var(--bedb);stroke-width:3}
@@ -534,10 +570,21 @@ dialog::backdrop{background:#0009}
       <p id="pl-tip"></p>
       <p id="pl-next"></p>
     </div>
-    <div id="pl-rpe" hidden><p id="pl-rpe-q">How was it?</p><div class="rpe-b"><button data-r="easy">Easy</button><button data-r="good">Good</button><button data-r="hard">Too hard</button><button data-r="pain">Pain</button></div></div>
+    <div id="pl-rpe" hidden><p id="pl-rpe-q">How was it?</p><div class="rpe-b"><button data-r="easy">Easy</button><button data-r="good">Good</button><button data-r="hard">Too hard</button><button data-r="pain">Pain</button></div><p id="pl-rpe-n" aria-live="polite"></p></div>
+    <button class="primary" id="pl-done" hidden>Form broke · I'm done with this set</button>
   </div>
   <div class="pl-ctl"><button class="icon-btn" id="pl-back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 8 12l11 7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="primary" id="pl-play">Pause</button><button class="icon-btn" id="pl-skip" aria-label="Skip ahead"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l11 7-11 7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
-  <div class="pl-opt"><button id="pl-voice" aria-pressed="true">Voice on</button><button id="pl-beep" aria-pressed="true">Beeps on</button></div>
+  <div class="pl-opt"><button id="pl-form">Form guide</button><button id="pl-voice" aria-pressed="true">Voice on</button><button id="pl-beep" aria-pressed="true">Beeps on</button></div>
+</dialog>
+
+<!-- exercise guide -->
+<dialog class="sheet ex" id="ex" aria-labelledby="ex-h">
+  <div class="sheet-top"><h2 id="ex-h"></h2><button class="icon-btn" id="ex-x" aria-label="Close the guide" style="font-size:26px">×</button></div>
+  <div class="sheet-body">
+    <div class="ex-stage" id="ex-stage"><svg id="ex-svg" role="img" aria-label="Animation"></svg></div>
+    <button class="primary" id="ex-play"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Follow along with the timing</button>
+    <div id="ex-body"></div>
+  </div>
 </dialog>
 
 <!-- settings -->
@@ -549,7 +596,7 @@ dialog::backdrop{background:#0009}
     <h3>Privacy</h3>
     <p class="muted">Everything happens on this phone: the face models run here, and photos, measurements and answers are saved only in this app. Nothing is uploaded. The coach is a built-in question flow, not an online chatbot.</p>
     <details><summary>How accurate is the scan?</summary><p class="muted">Every frame's head angle is measured, then the face is rebuilt in 3D from all the angles at once, with the phone's lens worked out from your own head turns. Sizes are scaled using your iris (about 11.7 mm in nearly everyone), so real sizes are good to about ±4%. Each number shows a 95% range from re-measuring with parts of the scan left out. It's a careful estimate, not a medical scan.</p></details>
-    <details><summary>About the training</summary><p class="muted">Bodyweight and hand-resistance only, built for a still-growing neck. No weights on the head, no neck harness, no bridges. Health answers can lock the hard moves until a doctor says it's fine.</p></details>
+    <details><summary>About the training</summary><p class="muted">Circuits: two or three neck moves back to back with a few seconds to switch, short rests between rounds, then hold circuits and finishers. Every rep follows a beat (1 second up, 1 squeeze, 2 down), and "How was that round?" changes the next rounds straight away and the next session's dose. Bodyweight and hand-resistance only, built for a still-growing neck: no weights on the head, no neck harness, no bridges. Health answers can lock the hard moves until a doctor says it's fine.</p></details>
     <h3>Your data</h3>
     <p class="muted small" id="s-usage"></p>
     <button class="ghost danger" id="s-wipe" style="width:100%">Delete everything</button>

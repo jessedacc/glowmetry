@@ -1,9 +1,9 @@
 // Offline support. App files: network first, so a fresh open always gets the latest version; cached copy when offline.
 // The face models, engine and fonts are pinned versions that never change: cache first, in a cache that survives app updates.
-const APP_CACHE = 'glowmetry-app-v5';
+const APP_CACHE = 'glowmetry-app-v6';
 const PIN_CACHE = 'glowmetry-pinned-v1';
 const APP = ['./', 'index.html', 'app.js', 'scanner.js', 'analyze.js', 'worker.js', 'measure.js', 'mesh.js', 'metrics.js', 'skin.js', 'mp.js', 'db.js',
-  'coach.js', 'advice.js', 'report.js', 'face3d.js', 'train.js', 'program.js', 'player.js', 'moves.js', 'rig.js',
+  'coach.js', 'advice.js', 'report.js', 'face3d.js', 'train.js', 'program.js', 'player.js', 'moves.js', 'rig.js', 'form.js', 'exsheet.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const PINNED = ['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/', 'https://storage.googleapis.com/mediapipe-models/', 'https://fonts.gstatic.com/'];
 const pinned = url => PINNED.some(p => url.startsWith(p));

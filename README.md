@@ -27,16 +27,17 @@ No overall attractiveness rating. The client is 13, so the app focuses on what h
 ## Train tab
 
 - **12-week neck, jaw & posture program:** Foundation (weeks 1–4), Build (5–8), Intense (9–12); weeks 4 and 8 are lighter.
-- **Three hard sessions a week, alternating:**
-  - **A, front and sides:** chin tucks, deep neck flexor holds, lying neck curls, lying side raises, hand-press holds, wall angels, stretches.
-  - **B, back and traps:** lying neck extensions, hand-press holds, backpack shrugs, towel extensions, Y-T-W raises, cobra, upper-back extension.
-- **Length:** 20–45 minutes depending on week and level (easier / hard / max).
-- **Daily face & posture routine (about 13 minutes):** chin tucks, wall hold, tongue posture, nose breathing, correct swallow, squinch, even smile drill, jaw release, de-puff, neck stretch.
-- **Follow-along video for every session:** an animated figure in sync with each rep (up / hold / down tempo), hold and rest. Voice counts the reps, beeps mark each phase, the screen stays awake, and the next move is shown during rests.
-- **Adjusts over time:** after each main move he taps Easy / Good / Too hard / Pain. Easy twice in a row makes it harder; Too hard or Pain makes it easier, and Pain stops the session.
-- **Safety:** no weights on the head, no neck harness, no bridges. Health answers (dizziness, tingling, bad headaches, frequent neck pain) lock the hard work to a gentle version. A past concussion or neck injury swaps the head-off-the-bed moves for safer holds until a doctor or physio clears it.
+- **3 or 4 hard sessions a week, built as circuits and alternating:**
+  - **A, front and sides:** warm-up, chin tucks, then a main circuit of lying neck curls and side raises; a hold circuit (deep neck flexor hold, sideways hand presses); finishers (curl hold, curl pulses, side hold); a posture circuit (wall angels, cobra); stretches.
+  - **B, back and traps:** warm-up, chin tucks, then a main circuit of lying neck extensions, backpack shrugs and towel extensions; a hold circuit (backward and forward hand presses); finishers (extension hold, extension pulses, side presses); a posture circuit (Y-T-W, cobra); upper-back extension; stretch.
+- **Intensity:** moves in a circuit run back to back with a few seconds to switch, with 15–30 s rest between rounds. Every rep follows a beat: 1 s up, 1 s squeeze, 2 s down (1 / 0.5 / 1.5 in the Intense phase). From the Build phase the last round of the main circuit is a burnout: hit the target, then keep going until the form breaks.
+- **Length:** about 20 minutes in week 1 at Hard, building to 30–35 by the end. Easy is 14–24 minutes, Max 30–40 (an extra round, more reps, shorter rests, burnouts and finishers from week 1). A level picked in Train overrides the questionnaire.
+- **Adjusts live and over time:** between rounds he taps Easy / Good / Too hard / Pain. Easy adds 3 reps (5 s on holds) to the remaining rounds straight away; Too hard takes them off. After the session, each circuit's last answer moves that circuit's moves up or down for next time. Pain stops the session and makes those moves easier.
+- **Daily face & posture routine (about 10 minutes):** chin tucks, wall hold, tongue posture, correct swallow, nose breathing, squinch, even smile drill, jaw release, de-puff, neck stretch.
+- **Follow-along video for every session:** an animated figure in sync with each rep (up / squeeze / down), hold, switch and rest. Voice counts the reps, beeps mark each phase, the screen stays awake, and the next move is shown during switches and rests.
+- **Form guide for every exercise (33):** a looping animated demo, what it trains and why it helps, setup, step-by-step, form checkpoints, common mistakes with the fix, breathing, what you should feel, easier and harder versions, and when to stop. It opens from the exercise library, from any move on a session card (with today's dose), and from the Form guide button during a workout.
+- **Safety:** no weights on the head, no neck harness, no bridges; fast up is fine, jerky never is. Health answers (dizziness, tingling, bad headaches, frequent neck pain) lock the hard work to a gentle version. A past concussion or neck injury swaps the head-off-the-bed moves for safer holds until a doctor or physio clears it.
 - **Tests every 2 weeks, with charts:** neck-flexor hold (stopwatch), neck size (tape measure), and head-forward angle from a side photo (body-pose model).
-- **Exercise library:** every move can be previewed on its own.
 
 ## Privacy
 
@@ -69,9 +70,11 @@ To update after a new version: close the app fully (swipe it away) and open it a
 | `advice.js` | Builds the plan from the scan and answers |
 | `report.js` | The report screen |
 | `face3d.js` | The 3D face view |
-| `program.js` | 12-week program, doses, progression, safety |
+| `program.js` | 12-week program as circuits: doses, beat, progression, safety, and the second-by-second timeline |
 | `moves.js`, `rig.js` | Exercise definitions and the animated figure |
-| `player.js` | Follow-along session player |
+| `form.js` | The full form guide for every exercise |
+| `exsheet.js` | Exercise guide sheet: looping demo and form guide |
+| `player.js` | Follow-along session player, with live round adjustments and burnouts |
 | `train.js` | Train tab |
 | `db.js` | Storage |
 | `mesh.js` | MediaPipe canonical face mesh |

@@ -80,7 +80,7 @@ export const QUESTIONS = [
   { id: 'flags', sec: 'neck', type: 'many', q: 'Do you ever get any of these?', opts: [['dizzy', 'Dizzy when moving my head'], ['tingle', 'Tingling or numb arms or hands'], ['headaches', 'Bad headaches'], ['none', 'None']] },
   { id: 'sports', sec: 'neck', type: 'many', q: 'Sports you do?', opts: [['football', 'American football / rugby'], ['soccer', 'Soccer'], ['basket', 'Basketball'], ['combat', 'Wrestling / martial arts'], ['gym', 'Gym'], ['run', 'Running'], ['swim', 'Swimming'], ['other', 'Other'], ['none', 'None right now']] },
   { id: 'kit', sec: 'neck', type: 'many', q: 'What can you use at home?', opts: [['bed', 'A bed or bench'], ['wall', 'A clear wall'], ['towel', 'A towel'], ['bag', 'A backpack + books'], ['band', 'Resistance band'], ['bar', 'Pull-up bar']], def: () => ['bed', 'wall', 'towel', 'bag'] },
-  { id: 'days', sec: 'neck', type: 'days', q: 'Which days work for the neck workouts? They take 20–45 minutes and get longer over the 12 weeks. Pick 3.', def: () => ['1', '3', '5'] },
+  { id: 'days', sec: 'neck', type: 'days', q: 'Which days work for the neck circuits? About 20 minutes in week 1, building to 30–40 by the end. Pick 3 or 4, ideally with a rest day between.', def: () => ['1', '3', '5'] },
   { id: 'level', sec: 'neck', type: 'one', q: 'How hard do you want it?', opts: [['hard', 'Hard'], ['max', 'As hard as it can safely go'], ['easy', 'Start easier']] },
 
   // ---------- life ----------
@@ -121,11 +121,11 @@ function reply(id, v) {
     case 'flags': return v?.some?.(x => x !== 'none') ? 'Thanks for telling me. Those need a doctor\'s OK before any neck strength training, so I\'ll lock the hard neck work and keep the gentle posture routine.' : null;
     case 'injury': return has(v, 'concussion') || has(v, 'neck') ? 'Okay. I\'ll start you at the easiest levels with no head-off-the-bed moves until a doctor or physio says it\'s fine.' : null;
     case 'neck_pain': return v === 'often' ? 'Sharp or frequent neck pain needs checking first. I\'ll only give you gentle holds for now.' : null;
-    case 'level': return v === 'max' ? 'Hard mode it is: more sets, slower reps and longer holds each phase. Stopping on any sharp pain is still the rule.' : null;
+    case 'level': return v === 'max' ? 'Max it is: an extra round on the circuits, more reps, shorter rests, and burnout sets from week 1. Stopping on any sharp pain is still the rule.' : null;
     case 'sleep': return +v <= 7 ? 'That\'s the biggest easy win in your whole plan. At your age you need 8–10 hours: more growth, clearer skin, less puffy eyes.' : null;
     case 'feel': return v === 'down' ? 'Thanks for being honest. Lots of people your age feel that way, and it usually gets better. If it\'s hanging around, talk to a parent, a school counsellor or a doctor. The plan here is about small habits, not fixing you.' : null;
     case 'mirror': return v === 'high' ? 'I\'ll keep your check-ins to once a day and a new scan every month or so. More checking tends to make people feel worse, not better.' : null;
-    case 'days': return Array.isArray(v) && v.length !== 3 ? `${v.length} days picked. Three with a rest day between works best; I'll use the first three.` : null;
+    case 'days': return !Array.isArray(v) ? null : v.length > 4 ? `${v.length} days picked. Four is the most: the neck grows on the days between, so I'll use the first four.` : v.length < 3 ? `${v.length === 1 ? 'One day' : 'Two days'} works, but 3 or 4 a week gets results a lot faster.` : null;
   }
   return null;
 }
