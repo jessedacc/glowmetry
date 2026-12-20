@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2433f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Glowmetry">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Private face-proportion scanner and glow-up planner. Runs on the phone; photos never leave it.">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Glowmetry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#11131f;--muted:#575c78;--line:#e4e6f2;--track:#eef0fb;--cobalt:#2433f0;--cobalt-ink:#ffffff;
+  --peach:#ff9b71;--peach-ink:#c2410c;--band:#b9c0ff;--skipbg:#fff1ea;--stage:#141cc0;--card:#ffffff;--cardink:#11131f;--num:#2433f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0d16;--ink:#eef0ff;--muted:#a6abca;--line:#262940;--track:#1b1d2e;--cobalt:#1820b8;
+  --peach-ink:#ffb08f;--band:#3a44c9;--skipbg:#22140e;--stage:#10168f;--card:#151830;--cardink:#eef0ff;--num:#8f9bff}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+h3{font-size:19px;line-height:1.2;margin-bottom:6px}
+p{margin:0 0 10px}
+button,.btn{font:600 16px/1 Archivo,system-ui,sans-serif;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible+span,summary:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.primary{background:var(--peach);border-color:var(--peach);color:#1b0d05}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--muted)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--cobalt);color:var(--cobalt-ink);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:max(10px,env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 10px max(5vw,16px,env(safe-area-inset-left))}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{flex:none}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:inherit;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:#fff;color:#1820b8}
+
+/* hero */
+.hero{background:var(--cobalt);color:var(--cobalt-ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.stage{position:relative;margin:0;aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:var(--stage);box-shadow:0 30px 60px -30px #0008}
+.stage canvas{display:block;width:100%;height:100%}
+.scanline{position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(#ff9b7100,#ff9b7188 92%,#ffd2bf);opacity:0;pointer-events:none}
+.busy .scanline{opacity:1;animation:sweep 1.6s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:translateY(-100%)}to{transform:translateY(455%)}}
+.toggles{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#0b0f6be0;color:#fff;border-radius:999px;padding:0 14px 0 10px;min-height:40px;font-size:14px;font-weight:600;cursor:pointer}
+.chip input{width:18px;height:18px;accent-color:var(--peach);margin:0}
+.flag{display:inline-block;background:#ffffff22;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;margin-bottom:14px}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.score b{font-size:clamp(88px,13vw,150px);font-weight:800;line-height:.85;letter-spacing:-.04em}
+.score span{font-size:20px;font-weight:600;opacity:.9}
+.shape{font-size:clamp(22px,2.6vw,30px);font-weight:800;margin:16px 0 8px;line-height:1.15}
+.lead{font-size:17px;max-width:40ch;opacity:.92}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+.hero .btn:not(.primary){color:#fff}
+.status{min-height:24px;font-weight:600;color:#ffd2bf}
+.note{font-size:14px;opacity:.85;max-width:46ch}
+.bar{height:6px;border-radius:9px;background:#ffffff33;overflow:hidden;margin-top:8px;max-width:340px}
+.bar i{display:block;height:100%;width:0;background:var(--peach);transition:width .2s}
+
+/* metrics */
+.sect-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.metrics{display:grid;gap:0}
+.m{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1.6fr);gap:12px 28px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.m .nm{font-weight:600}
+.m .val{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.m .tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--track);margin-left:6px;vertical-align:middle;color:var(--ink)}
+.m .tag.in{background:var(--cobalt);color:#fff}
+.m .about{color:var(--muted);font-size:15px;margin:0}
+.rng{position:relative;height:46px}
+.rng .tr{position:absolute;left:0;right:0;top:14px;height:6px;border-radius:9px;background:var(--track)}
+.rng .ty{position:absolute;top:14px;height:6px;border-radius:9px;background:var(--band)}
+.rng .dot{position:absolute;top:7px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--peach);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--peach)}
+.rng .ends{position:absolute;left:0;right:0;top:24px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.checks{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 28px}
+.checks li{padding:12px 0 12px 30px;position:relative;border-top:1px solid var(--line)}
+.checks li::before{content:"";position:absolute;left:4px;top:19px;width:12px;height:12px;border-radius:50%;background:var(--cobalt)}
+.checks li.warn::before{background:var(--peach)}
+
+/* plan */
+.plan-hero{background:var(--cobalt);color:#fff}
+.plan-hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.seg{display:inline-flex;background:#0b0f6b88;border-radius:999px;padding:4px;margin-top:14px;flex-wrap:wrap}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;font-weight:600}
+.seg input:checked+span{background:#fff;color:#1820b8}
+.month{list-style:none;padding:0;margin:0;display:grid;gap:0;max-width:520px}
+.month li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid #ffffff33}
+.month b{color:var(--peach)}
+.today{background:var(--card);color:var(--cardink);border-radius:24px;padding:20px}
+.today-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.streak{font-size:44px;font-weight:800;line-height:1;color:var(--num)}
+.habit{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.habit input{width:24px;height:24px;margin:2px 0 0;accent-color:#2433f0;flex:none}
+.habit small{display:block;color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px 40px}
+.cards section ul{margin:8px 0 0;padding-left:20px}
+.cards li{margin-bottom:6px}
+.kicker{font-size:14px;font-weight:600;color:var(--peach-ink);margin-bottom:6px}
+.skip{background:var(--skipbg)}
+.skip .cards h3{color:var(--peach-ink)}
+
+/* progress */
+.rows{display:grid;gap:0}
+.row{display:grid;grid-template-columns:56px minmax(0,150px) minmax(0,1fr) 56px;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row img,.row .ph{width:56px;height:70px;border-radius:12px;object-fit:cover;background:var(--track);display:block}
+.row .b{height:16px;border-radius:9px;background:var(--track);overflow:hidden}
+.row .b i{display:block;height:100%;background:var(--cobalt)}
+.row .b i.s{background:var(--band)}
+.row strong{font-size:22px;font-weight:800;text-align:right}
+.big{display:flex;gap:40px;flex-wrap:wrap;margin:14px 0 26px}
+.big div{font-size:15px;color:var(--muted)}
+.big b{display:block;font-size:44px;line-height:1;color:var(--ink);font-weight:800}
+.prog{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 56px;align-items:start}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:420px;margin-top:12px}
+.cal div{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--track)}
+.cal div.hi{color:#fff}.cal div.today{outline:2px solid var(--peach);outline-offset:1px}
+.confirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:28px}
+.steps div{border-top:4px solid var(--cobalt);padding-top:14px}
+.steps b{font-size:40px;font-weight:800;color:var(--num);display:block;line-height:1;margin-bottom:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:34px 48px}
+.two ul{padding-left:20px;margin:8px 0 0}
+.two li{margin-bottom:8px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+[hidden]{display:none!important}
+@media(max-width:860px){
+  .hero .wrap,.plan-hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .stage{max-width:460px;width:100%;margin-inline:auto}
+  .m{grid-template-columns:minmax(0,1fr);gap:6px}
+  .prog{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--cobalt);justify-content:space-around;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -10px 24px -14px #0008}
+  nav a{flex:1 1 0;justify-content:center;text-align:center;padding:8px 4px;font-size:14px;line-height:1.15}
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  .top{padding-bottom:12px}
+  .hero.band{padding-top:16px}
+  .stage{width:min(100%,calc(44vh * .8),calc(44svh * .8))}
+  .score b{font-size:76px}
+  .shape{margin-top:10px}
+  .sum{display:flex;flex-direction:column;align-items:flex-start}
+  .sum .actions,.sum .status,.sum .bar{order:-1}
+  .sum .actions{margin:0 0 14px;width:100%}
+  .sum .actions button{flex:1 1 0}
+  .sum .bar{width:100%;margin:0 0 12px}
+  .sum .status:empty{display:none}
+}
+@media(max-width:520px){.row{grid-template-columns:48px minmax(0,1fr) 48px}.row .b{grid-column:2/4;grid-row:2}.row img,.row .ph{width:48px;height:60px;grid-row:span 2}}
+@media(prefers-reduced-motion:reduce){.busy .scanline{animation:none;opacity:.6;transform:translateY(180%)}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><ellipse cx="14" cy="14" rx="9.5" ry="12" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M6 11h16M7 18h14M14 2v24" stroke="#ff9b71" stroke-width="2.4"/></svg>Glowmetry</div>
+  <nav aria-label="Sections">
+    <a href="#scan" data-v="scan">Scan</a>
+    <a href="#plan" data-v="plan">Plan</a>
+    <a href="#progress" data-v="progress">Progress</a>
+    <a href="#how" data-v="how">How it works</a>
+  </nav>
+</header>
+
+<main>
+<!-- SCAN -->
+<section id="v-scan" class="view">
+  <div class="hero band">
+    <div class="wrap">
+      <figure class="stage" id="stage">
+        <canvas id="cv" aria-label="Face map"></canvas>
+        <div class="scanline"></div>
+        <div class="toggles">
+          <label class="chip"><input type="checkbox" id="opt-mesh" checked>Mesh</label>
+          <label class="chip"><input type="checkbox" id="opt-guides" checked>Guides</label>
+        </div>
+      </figure>
+      <div class="sum">
+        <p class="flag" id="flag">Sample scan · take a selfie to get yours</p>
+        <div class="score"><b id="score">–</b><span>harmony score</span></div>
+        <p class="shape" id="shape">Reading the face map…</p>
+        <p class="lead" id="lead"></p>
+        <div class="actions">
+          <button class="primary" id="b-cam" type="button">Take a selfie</button>
+          <button class="btn" id="b-up" type="button">Upload a photo</button>
+          <input id="f-cam" type="file" accept="image/*" capture="user" hidden>
+          <input id="f-up" type="file" accept="image/*" hidden>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <div class="bar" id="bar" hidden><i></i></div>
+        <p class="note">Photos stay on this device: nothing is uploaded. This reads proportions from one photo, so angle, lens and light shift the numbers. It measures geometry, not how good someone looks.</p>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="sect-head"><div><h2>Measurements</h2><p class="muted">Blue band = typical range for most faces. The dot is this photo.</p></div></div>
+      <div class="metrics" id="metrics"></div>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2>Photo check</h2>
+      <p class="muted">How much to trust this scan.</p>
+      <ul class="checks" id="checks"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- PLAN -->
+<section id="v-plan" class="view" hidden>
+  <div class="plan-hero band">
+    <div class="wrap">
+      <div>
+        <h2 id="plan-title">Your glow-up plan</h2>
+        <p class="lead" id="plan-lead"></p>
+        <p style="margin:18px 0 0;font-weight:600">Show style tips for</p>
+        <div class="seg" role="radiogroup" aria-label="Style tips">
+          <label><input type="radio" name="style" id="st-m" value="m"><span>Masculine</span></label>
+          <label><input type="radio" name="style" id="st-f" value="f"><span>Feminine</span></label>
+          <label><input type="radio" name="style" id="st-b" value="b" checked><span>Both</span></label>
+        </div>
+        <h3 style="margin:30px 0 4px">This month</h3>
+        <ol class="month" id="month"></ol>
+      </div>
+      <div class="today">
+        <div class="today-head"><h3 style="margin:0">Today</h3><div style="text-align:right"><div class="streak" id="streak">0</div><small class="muted">day streak</small></div></div>
+        <div id="habits"></div>
+        <p class="muted" style="font-size:14px;margin:10px 0 0">A day counts toward the streak at 4 of 6. Saved on this device.</p>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap cards" id="plan-cards"></div>
+  </div>
+  <div class="band skip">
+    <div class="wrap">
+      <h2>Skip these</h2>
+      <p class="muted" style="max-width:62ch">They're all over looksmaxxing TikTok. None of them work the way they're sold, and some do real damage.</p>
+      <div class="cards" id="skip" style="margin-top:22px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<section id="v-progress" class="view" hidden>
+  <div class="band">
+    <div class="wrap">
+      <h2>Progress</h2>
+      <p class="muted" id="prog-sub"></p>
+      <div class="big" id="prog-big"></div>
+      <div class="prog">
+        <div><h3>Scans</h3><div class="rows" id="rows"></div><p class="muted" id="prog-hint" style="margin-top:12px"></p><div class="confirm" id="del-zone"></div></div>
+        <div><h3>Habit days, last 4 weeks</h3><p class="muted" style="font-size:15px">Darker means more of the six daily habits done.</p><div class="cal" id="cal"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="v-how" class="view" hidden>
+  <div class="band">
+    <div class="wrap">
+      <h2>How the scan works</h2>
+      <p class="muted" style="max-width:62ch">Everything runs in this browser with Google's open-source MediaPipe face model. The photo is never sent anywhere.</p>
+      <div class="steps" style="margin-top:26px">
+        <div><b>478</b><h3>Map the face</h3><p class="muted">The model places 478 points on the face, including the irises, with a rough depth for each.</p></div>
+        <div><b>3D</b><h3>Straighten the head</h3><p class="muted">Points are fitted to an average face shape to undo head tilt and turn before anything is measured.</p></div>
+        <div><b>10</b><h3>Measure ratios</h3><p class="muted">Symmetry, facial thirds, eye spacing and tilt, lips, nose, jaw and face shape, all as ratios so distance doesn't matter.</p></div>
+        <div><b>1</b><h3>Compare, don't judge</h3><p class="muted">Each ratio is placed against a typical range. The harmony score is the average closeness, not an attractiveness rating.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0">
+    <div class="wrap two">
+      <section>
+        <h3>What it can't tell you</h3>
+        <ul>
+          <li>One photo is one angle. Selfies taken at arm's length make the nose look noticeably bigger than it is; step back and zoom in for a fairer read.</li>
+          <li>The "classic" proportions come from art and surgery textbooks built mostly on European faces. Plenty of striking faces sit outside them.</li>
+          <li>Skin evenness is a rough texture read that changes with light, filters and camera. Treat it as a trend line, not a diagnosis.</li>
+          <li>It's not a medical device and doesn't give medical advice.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>How it differs from face-rating apps</h3>
+        <ul>
+          <li>No 1–10 rating, no "PSL" tiers, no "mogging" comparisons.</li>
+          <li>No paywall or weekly subscription; every result shows.</li>
+          <li>Advice is limited to things that are safe and actually work: skin care, sleep, training, grooming, hair and photos.</li>
+          <li>Photos and history stay in this browser. Clear them any time from Progress.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  <footer class="band" style="padding-block:24px">
+    <div class="wrap">Face model: MediaPipe Face Landmarker (Apache 2.0). Glowmetry is a private prototype.</div>
+  </footer>
+</section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
