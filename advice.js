@@ -6,7 +6,7 @@ const r1 = v => Math.round(v * 10) / 10;
 const sgn = v => (v >= 0 ? '+' : '−') + Math.abs(r1(v));
 
 // ---------- hair ----------
-const CUTS = {
+export const CUTS = {
   crop: { name: 'Textured crop', short: 'short faded or tapered sides, a textured top pushed forward, short choppy fringe',
     ask: 'A low taper (or a #2 on the sides and back), about 5 cm on top, point-cut for texture, pushed forward into a short choppy fringe. Natural neckline.',
     style: ['Towel-dry until damp.', 'A few sprays of sea-salt spray, or a pea of texture powder at the roots.', 'Blow-dry forward and slightly to the side with your fingers.', 'Pea-sized matte clay rubbed warm in your palms, then pinch pieces into texture.'] },

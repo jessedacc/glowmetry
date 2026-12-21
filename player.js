@@ -164,7 +164,7 @@ function enter(i, s, b) {
   if (s.kind === 'intro') {
     $('pl-name').textContent = m.name;
     $('pl-sub').textContent = [part && part.moves?.length > 1 ? `${part.name}${b.rounds > 1 ? ` · ${b.rounds} rounds` : ''}` : rt, doseText(b, { tempo: false }), ...(b.notes || [])].filter(Boolean).join(' · ');
-    $('pl-cue').textContent = b.challenge ? `Record attempt: ${P.rec[b.id] ? `beat ${P.rec[b.id]}` : `hit ${b.target}, then set your first record`}. Same beat, go until your form breaks.` : m.setup;
+    $('pl-cue').textContent = b.challenge ? `Record attempt: ${P.rec[b.id] ? `beat ${P.rec[b.id]}` : `hit ${b.target}, then set your first record`}. Same beat. Stop at your last smooth rep.` : m.setup;
     $('pl-tip').textContent = m.cues[0]; P.tipT = P.el; P.tipI = 0;
     $('pl-next').textContent = '';
     const recTo = b.challenge && P.rec[b.id] ? ' ' + pick('recordTo', V.recordTo(P.rec[b.id])) : '';
@@ -174,12 +174,12 @@ function enter(i, s, b) {
     if (s.why === 'round') {
       $('pl-name').textContent = `Rest · round ${nb.round} of ${nb.rounds} next`;
       $('pl-sub').textContent = part?.name || '';
-      $('pl-cue').textContent = burnNext ? `Last round is a burnout: hit ${nb.target}, then keep going.` : pick('restDo', V.restDo);
+      $('pl-cue').textContent = burnNext ? `Last round is a burnout: hit ${nb.target}, then keep going only while every rep is smooth.` : pick('restDo', V.restDo);
       say(burnNext ? pick('restBurn', V.restBurn(Math.round(s.dur))) : pick('rest', V.rest(Math.round(s.dur))));
     } else if (s.why === 'gap') {
       $('pl-name').textContent = `Next: ${nm.name}`;
       $('pl-sub').textContent = [npart?.name, roundTxt(nb)].filter(Boolean).join(' · ');
-      $('pl-cue').textContent = burnNext ? `Burnout: ${nb.target} reps, then keep going until your form breaks.` : (nm.form?.voice || nm.setup);
+      $('pl-cue').textContent = burnNext ? `Burnout: ${nb.target} reps, then keep going while every rep is smooth. Stop at the first shaky one.` : (nm.form?.voice || nm.setup);
       say(burnNext ? pick('burnout', V.burnout(nm.name)) : pick('next', V.next(nm.name)));
     } else {
       $('pl-name').textContent = `Next: ${npart?.name || nm.name}`;
@@ -201,7 +201,7 @@ function enter(i, s, b) {
     $('pl-sub').textContent = [b.challenge ? 'Record attempt' : b.target ? 'Burnout' : part && part.moves?.length > 1 ? part.name : '', rt, s.sideTxt].filter(Boolean).join(' · ') || (b.notes || []).join(' · ');
     const pastTarget = b.target && s.rep > b.target;
     const cue = s.kind === 'flow' ? m.cues[0] : s.kind === 'in' ? 'Build up the effort' : s.kind === 'hold' ? (b.gentle ? 'Hold, about half effort' : 'Hold. Breathe') : s.kind === 'out' ? 'Relax' : (m.phase?.[s.kind] ?? PHASE_WORD[s.kind]);
-    if (cue) $('pl-cue').textContent = pastTarget && s.kind === 'up' ? (b.challenge && P.rec[b.id] ? 'New best! Keep the beat until your form breaks' : 'Past the target: keep the beat until your form breaks') : cue;
+    if (cue) $('pl-cue').textContent = pastTarget && s.kind === 'up' ? (b.challenge && P.rec[b.id] ? 'New best! Keep going only while every rep is smooth' : 'Past the target: keep going while every rep is smooth') : cue;
     if (b.target && s.rep > b.target) { $('pl-done').hidden = false; $('pl').classList.add('tight'); }
     if (s.kind === 'up') {
       const fast = b.tempo && b.tempo.reduce((a, x) => a + x, 0) < 1.6;

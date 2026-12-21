@@ -23,14 +23,14 @@ export const V = {
   ten: ['Ten seconds.', 'Ten left. Stay tight.', 'Ten more. Don\'t drop it.', 'Ten seconds. Keep breathing.', 'Ten. Hold the position.'],
   halfHold: ['Halfway.', 'Halfway. Breathe.', 'Half done. Hold steady.', 'Halfway. Don\'t let it sag.'],
   rest: s => [`Rest ${s} seconds.`, `Nice. ${s} seconds rest.`, `Good round. Take ${s}.`, `${s} seconds. Breathe through your nose.`, `Shake it out. ${s} seconds.`, `Round done. ${s} seconds.`],
-  restBurn: s => [`Rest ${s}. The last round is a burnout.`, `${s} seconds. Then a burnout: go until your form breaks.`, `Take ${s}. Last round, everything you've got.`],
+  restBurn: s => [`Rest ${s}. The last round is a burnout.`, `${s} seconds. Then a burnout: keep going while every rep is smooth, and stop at the first shaky one.`, `Take ${s}. Last round: strong, smooth reps.`],
   restDo: ['Breathe in through your nose.', 'Let your arms hang and relax.', 'Shoulders down, jaw loose.', 'Slow breaths. Bring your heart rate down.', 'Stay loose. Stay ready.', 'Roll your shoulders back.'],
   getSet: ['Get set.', 'Get ready.', 'Back in position.', 'Set up.', 'Here it comes.'],
   next: n => [`Next: ${n}.`, `Up next, ${n}.`, `${n}, next.`, `Now ${n}.`, `Switch to ${n}.`],
   switchSides: ['Switch sides.', 'Other side.', 'Swap sides.', 'Now the other side.'],
   partDone: p => [`${p} done.`, `That's the ${p.toLowerCase()}.`, `${p} finished.`, `${p}: complete.`],
   finish: ['Session complete. Great work.', 'Done. Another session in the bank.', 'Finished. This is how results are built.', 'That\'s it. Strong session.', 'Complete. Drink some water, you earned it.'],
-  burnout: n => [`${n}. Burnout.`, `${n}. Burnout round.`, `${n}. Last round, all out.`],
+  burnout: n => [`${n}. Burnout.`, `${n}. Burnout round.`, `${n}. Last round. Smooth reps only.`],
 };
 
 // Shown on screen during rests: something useful, not the same line every time.

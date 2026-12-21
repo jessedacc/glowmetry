@@ -465,6 +465,96 @@ dialog::backdrop{background:#0009}
 .mv-shirt{fill:var(--shirt)}.mv-lens{fill:none;stroke:var(--num);stroke-width:2;stroke-dasharray:3 3}.mv-ring{fill:none;stroke:var(--band);stroke-width:3}
 .mv-air{fill:#6cc0ff}.mv-zz path{fill:none;stroke:var(--peach-ink);stroke-width:1.6}.mv-arw{fill:none;stroke:var(--peach-ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 
+/* feature by feature */
+.atlas{display:grid;gap:8px;margin-top:6px}
+.at{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.at summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 42px 10px 10px;cursor:pointer;position:relative;min-height:68px}
+.at summary::-webkit-details-marker{display:none}
+.at summary::after{content:"";position:absolute;right:18px;top:50%;margin-top:-7px;width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.at[open] summary::after{transform:rotate(-135deg);margin-top:-2px}
+.at-ph{flex:none;width:84px;height:60px;border-radius:12px;overflow:hidden;background:var(--track)}
+.at-ph canvas{width:100%;height:100%;object-fit:cover;display:block}
+.at summary b{display:block;font-size:17px;line-height:1.2}
+.at summary small{color:var(--muted);font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.at-in{padding:0 16px 14px}
+.at-in h4{margin:10px 0 4px;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.at-in ul{margin:0;padding-left:20px}
+.at-in li{margin-bottom:5px}
+.at-do li::marker{color:var(--good)}
+.at-btn{width:100%;margin-top:12px}
+.at-link{font-weight:700}
+.rep-guides{margin-top:10px}
+/* ask */
+.ask-hero{background:var(--cobalt);color:#fff;padding:22px 0 20px}
+.ask-hero h1{margin-bottom:8px}
+.ask-hero .lead{opacity:.92;margin-bottom:14px}
+.ask-f{display:flex;gap:8px}
+.ask-f input{flex:1 1 auto;min-height:52px;border-radius:999px;border:0;padding:0 18px;font:16px Archivo,system-ui,sans-serif;color:#11131f;background:#fff;-webkit-appearance:none;appearance:none}
+.ask-f input::placeholder{color:#6b7090}
+.ask-f .primary{min-height:52px;flex:none}
+.ask-h{margin:22px 0 10px;font-size:18px}
+.ask-chips,.ask-topics{display:flex;flex-wrap:wrap;gap:8px}
+.ask-chips .chip,.ask-topics .chip{min-height:40px;font-size:14px;color:var(--ink);text-align:left;line-height:1.25;padding:6px 14px;border-color:var(--line)}
+.ask-topics small{color:var(--muted);font-weight:600}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px;margin:18px 0 0}
+.ans h2{font-size:24px}
+.ans h4{margin:16px 0 6px}
+.ans-t{font-size:13px;font-weight:700;color:var(--num);margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.ans-a{font-size:17px}
+.ans-you{background:var(--track);border-radius:14px;padding:10px 12px;margin:10px 0}
+.ans-you b{color:var(--num)}
+.ans-you p{margin:2px 0 0}
+.ans-steps,.ans-avoid{margin:0;padding-left:22px}
+.ans-steps li,.ans-avoid li{margin-bottom:6px}
+.ans-avoid li::marker{color:var(--bad)}
+.ans-note{background:var(--warnbg);border-radius:14px;padding:10px 12px;margin:14px 0 0;font-size:15px}
+.ans-guide{width:100%;margin-top:14px}
+.ans-rel{border-top:1px solid var(--line)}
+.ans-rel summary{font-weight:700;min-height:52px;display:flex;align-items:center;cursor:pointer;padding:8px 0}
+.ans-in{padding:0 0 14px}
+.ans-help{border-color:var(--peach);background:var(--warnbg)}
+.ask-foot{margin:24px 0 0}
+.ask-topic-h{margin:6px 0 8px}
+/* brow & shave guide */
+.studio{width:min(760px,100%);height:100%;max-height:100dvh;margin:0 auto;border-radius:0}
+@media(min-width:780px){.studio{height:94vh;margin:auto;border-radius:26px}}
+.studio .sheet-top{padding-top:calc(12px + var(--safet))}
+.st-tabs{display:flex;gap:6px;padding:0 18px 10px}
+.st-tabs button{flex:1 1 0;min-height:42px;font-size:15px;border-width:1.5px;color:var(--muted);padding:0 10px}
+.st-tabs button[aria-selected=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.st-view,.st-mini{background:#000;border-radius:18px;overflow:hidden}
+.st-mini{border-radius:14px}
+.st-view canvas,.st-mini canvas{display:block;width:100%;height:auto}
+.st-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:22px;padding:3px;gap:2px;background:var(--soft)}
+.seg button{border:0;min-height:38px;padding:0 14px;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0003}
+.st-slide{flex:1 1 160px;display:flex;align-items:center;min-height:44px}
+.st-slide input{width:100%;accent-color:var(--peach)}
+.st-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{min-height:36px;padding:0 12px;font-size:13px;border-width:1.5px;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--track);color:var(--ink);border-color:var(--num)}
+.st-zoom{margin:0 0 8px}
+.st-chk{display:flex;gap:10px;align-items:center;font-size:15px;margin:0 0 10px;min-height:44px}
+.st-chk input{width:22px;height:22px;margin:0;accent-color:var(--cobalt);flex:none}
+.st-reads{list-style:none;padding:0;margin:0 0 6px}
+.st-reads li{padding:10px 0;border-top:1px solid var(--line)}
+.st-reads div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.st-reads p{margin:3px 0 0;font-size:15px;color:var(--muted)}
+.st-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:600;margin:10px 0 0}
+.st-legend i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:var(--track);font-weight:800;font-size:12px}
+.st-legend i:first-child{background:var(--peach);color:#1b0d05}
+.st-legend span{color:var(--muted);font-weight:400}
+.st-steps{list-style:none;padding:0;margin:0;counter-reset:st}
+.st-steps li{counter-increment:st;padding:14px 0;border-top:1px solid var(--line);display:grid;gap:10px}
+.st-steps li b::before{content:counter(st) ". ";color:var(--num)}
+.st-steps p{margin:4px 0 0;font-size:15px}
+.st-never{background:var(--warnbg);border-radius:16px;padding:12px 14px;margin:16px 0}
+.st-never b{color:var(--peach-ink)}
+.st-never ul{margin:6px 0 0;padding-left:20px}
+.st-never li{font-size:15px;margin-bottom:4px}
+.st-load{display:grid;place-items:center;gap:10px;padding:48px 0;color:var(--muted)}
+.st-load i{width:36px;height:36px;border-radius:50%;border:4px solid var(--track);border-top-color:var(--peach);animation:spin 1s linear infinite}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(min-width:760px){.rep-top{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center}}
 </style>
@@ -481,7 +571,7 @@ dialog::backdrop{background:#0009}
       <div class="hero"><div class="wrap">
         <p class="eyebrow">Deep scan · about 4 minutes + questions</p>
         <h1>Every angle of your face, measured.</h1>
-        <p class="lead">Seven guided camera steps collect around 150 photos. The app rebuilds your face in 3D, measures 40+ features with error ranges, reads your skin, then asks you questions to build a plan that fits you.</p>
+        <p class="lead">Eight guided camera steps collect around 150 photos plus a close-up. The app rebuilds your face in 3D, measures 40+ features with error ranges, reads your skin, brows and facial hair, then asks you questions to build a plan that fits you.</p>
         <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 330 120"><g fill="none" stroke-width="3" stroke-linecap="round">
           <g transform="translate(40 60)"><ellipse rx="24" ry="31" stroke="#fff"/><path d="M-9 -6h0M9 -6h0" stroke="#fff" stroke-width="5"/><path d="M-8 14q8 5 16 0" stroke="#ff9b71"/></g>
           <g transform="translate(103 60)"><ellipse rx="19" ry="31" stroke="#fff"/><path d="M-12 -6h0M3 -6h0" stroke="#fff" stroke-width="5"/><path d="M-17 2l-6 4 6 1" stroke="#fff"/><path d="M-30 -40a46 46 0 0 0 0 80" stroke="#ff9b71" stroke-dasharray="2 7"/></g>
@@ -495,13 +585,14 @@ dialog::backdrop{background:#0009}
         <p class="note">First time: downloads the face model (about 19 MB), then works offline. Everything stays on this phone.</p>
       </div></div>
       <div class="wrap intro-body">
-        <section><h2>The seven steps</h2><p class="muted">The voice tells you what to do. Each step finishes by itself.</p>
+        <section><h2>The eight steps</h2><p class="muted">The voice tells you what to do. Each step finishes by itself.</p>
           <ol class="steps"><li><div><b>Straight ahead</b><span>Hold still, relaxed face. About 60 frames are averaged so one bad frame can't skew it.</span></div></li>
           <li><div><b>Turn slowly left</b><span>Fills six angle zones, out to about 45°, for your side profile and jaw.</span></div></li>
           <li><div><b>Turn slowly right</b><span>The same on the other side, so left and right can be compared.</span></div></li>
           <li><div><b>Chin up</b><span>Jaw underside, nose and chin depth.</span></div></li>
           <li><div><b>Chin down</b><span>Forehead and brow depth.</span></div></li>
           <li><div><b>Big smile</b><span>Smile width, corner lift, left/right evenness and how much your eyes join in.</span></div></li>
+          <li><div><b>Lean in close</b><span>Optional but worth it: a sharp close-up of your brows, upper lip and skin. It powers the brow guide and the shave guide.</span></div></li>
           <li><div><b>Hair pushed back</b><span>Optional: your hairline and forehead height, for haircut advice.</span></div></li></ol>
         </section>
         <section><h2>For the most accurate scan</h2>
@@ -519,6 +610,15 @@ dialog::backdrop{background:#0009}
     <div id="report"></div>
   </section>
 
+  <section class="view" id="v-ask" aria-label="Ask" hidden>
+    <div class="ask-hero"><div class="wrap">
+      <h1>Ask anything</h1>
+      <p class="lead">Brows, shaving, skin, hair, growth, style. The answers are built in, safe for your age, and use your scan where they can.</p>
+      <form class="ask-f" id="ask-f" role="search"><input id="ask-q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="sentences" placeholder="e.g. how do I shave my upper lip?" aria-label="Your question"><button class="primary" type="submit">Ask</button></form>
+    </div></div>
+    <div class="wrap" id="ask-out" aria-live="polite"></div>
+  </section>
+
   <section class="view" id="v-train" aria-label="Train" hidden>
     <div id="train"></div>
   </section>
@@ -526,6 +626,7 @@ dialog::backdrop{background:#0009}
 
 <nav class="tabs" role="tablist" aria-label="Sections">
   <button role="tab" id="tab-scan" aria-controls="v-scan" aria-selected="true" data-tab="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><ellipse cx="12" cy="12" rx="4.6" ry="6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Scan</button>
+  <button role="tab" id="tab-ask" aria-controls="v-ask" aria-selected="false" data-tab="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4.5h16v11.5H10.5L6 20v-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9.8 8.6a2.2 2.2 0 1 1 3 2.1c-.5.2-.8.6-.8 1.1v.3"/><circle cx="12" cy="14.2" r="1" fill="currentColor"/></svg>Ask</button>
   <button role="tab" id="tab-train" aria-controls="v-train" aria-selected="false" data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Train</button>
 </nav>
 
@@ -582,7 +683,7 @@ dialog::backdrop{background:#0009}
       <p id="pl-next"></p>
     </div>
     <div id="pl-rpe" hidden><p id="pl-rpe-q">How was it?</p><div class="rpe-b"><button data-r="easy">Easy</button><button data-r="good">Good</button><button data-r="hard">Too hard</button><button data-r="pain">Pain</button></div><p id="pl-rpe-n" aria-live="polite"></p></div>
-    <button class="primary" id="pl-done" hidden>Form broke · I'm done with this set</button>
+    <button class="primary" id="pl-done" hidden>Reps got shaky · I'm done with this set</button>
   </div>
   <div class="pl-ctl"><button class="icon-btn" id="pl-back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 8 12l11 7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="primary" id="pl-play">Pause</button><button class="icon-btn" id="pl-skip" aria-label="Skip ahead"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l11 7-11 7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
   <div class="pl-opt"><button id="pl-form">Form guide</button><button id="pl-voice" aria-pressed="true">Voice on</button><button id="pl-beep" aria-pressed="true">Beeps on</button><button id="pl-music" aria-pressed="true">♪ Auto mix</button></div>
@@ -598,6 +699,13 @@ dialog::backdrop{background:#0009}
   </div>
 </dialog>
 
+<!-- brow & shave guide -->
+<dialog class="sheet studio" id="studio" aria-labelledby="st-h">
+  <div class="sheet-top"><h2 id="st-h">Brow guide</h2><button class="icon-btn" id="st-x" aria-label="Close the guide" style="font-size:26px">×</button></div>
+  <div class="st-tabs" id="st-tabs" role="tablist" aria-label="Guide"><button role="tab" data-st="brows" aria-selected="true">Eyebrows</button><button role="tab" data-st="shave" aria-selected="false">Upper lip &amp; chin</button></div>
+  <div class="sheet-body" id="st-body"></div>
+</dialog>
+
 <!-- settings -->
 <dialog class="sheet" id="set" aria-labelledby="set-h">
   <div class="sheet-top"><h2 id="set-h">Settings</h2><button class="icon-btn" id="set-x" aria-label="Close settings" style="font-size:26px">×</button></div>
@@ -607,7 +715,7 @@ dialog::backdrop{background:#0009}
     <div class="sw"><label for="s-music">Workout music<small>Original beats made live on the phone, in time with every rep. Auto mix picks a style for each part.</small></label><select id="s-music" class="sel"></select></div>
     <div class="sw"><label for="s-mvol">Music volume<small id="s-mvol-out"></small></label><input type="range" id="s-mvol" class="rng" min="0" max="100" step="5"></div>
     <h3>Privacy</h3>
-    <p class="muted">Everything happens on this phone: the face models run here, and photos, measurements and answers are saved only in this app. Nothing is uploaded. The coach is a built-in question flow, not an online chatbot.</p>
+    <p class="muted">Everything happens on this phone: the face models run here, and photos, measurements and answers are saved only in this app. Nothing is uploaded. The coach and the Ask tab are built in, not online chatbots: what you type never leaves the phone.</p>
     <details><summary>How accurate is the scan?</summary><p class="muted">Every frame's head angle is measured, then the face is rebuilt in 3D from all the angles at once, with the phone's lens worked out from your own head turns. Sizes are scaled using your iris (about 11.7 mm in nearly everyone), so real sizes are good to about ±4%. Each number shows a 95% range from re-measuring with parts of the scan left out. It's a careful estimate, not a medical scan.</p></details>
     <details><summary>About the training</summary><p class="muted">Circuits: two or three neck moves back to back with a few seconds to switch, short rests between rounds, then hold circuits and finishers. Every rep follows a beat (1 second up, 1 squeeze, 2 down), and "How was that round?" changes the next rounds straight away and the next session's dose. Sessions rotate: the moves and their order change, the main circuit switches between straight sets, ladders, drops and a slow-motion round, and every third session ends with a record attempt. The music is generated on the phone at 120 beats a minute, the same beat as the reps. Bodyweight and hand-resistance only, built for a still-growing neck: no weights on the head, no neck harness, no bridges. Health answers can lock the hard moves until a doctor says it's fine.</p></details>
     <h3>Your data</h3>

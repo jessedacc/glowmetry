@@ -11,13 +11,15 @@ import { initPlayer, setMusicVolume } from './player.js';
 import { STYLES } from './music.js';
 import { initExercise } from './exsheet.js';
 import { tests } from './program.js';
+import { initAsk, renderAsk } from './ask.js';
+import { openStudio, ensureFeatures } from './studio.js';
 
 const $ = id => document.getElementById(id);
 const settings = () => ({ voice: true, beeps: true, ...(ls.get(KEYS.settings, {}) || {}) });
 const profile = () => ls.get(KEYS.profile, null);
 let current = null, scans = [], working = false;
 
-export const APP_VERSION = '2.3';
+export const APP_VERSION = '2.4';
 
 // ---------- updates ----------
 // A new version takes over right after the app opens or comes back to the front.
@@ -30,12 +32,13 @@ const checkUpdate = async () => { try { await (await navigator.serviceWorker.get
 // ---------- tabs ----------
 function show(tab, { scroll = true } = {}) {
   if (pendingReload && !busyNow()) { try { sessionStorage.setItem('glow.tab', tab); } catch {} location.reload(); return; }
-  for (const t of ['scan', 'train']) {
+  for (const t of ['scan', 'ask', 'train']) {
     $('v-' + t).hidden = t !== tab;
     $('tab-' + t).setAttribute('aria-selected', String(t === tab));
   }
   try { sessionStorage.setItem('glow.tab', tab); } catch {}
   if (tab === 'train') renderTrain();
+  if (tab === 'ask') renderAsk();
   if (scroll) scrollTo(0, 0);
 }
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); });
@@ -156,11 +159,11 @@ async function afterCapture(cap, keepScreen = false) {
     const scan = {
       id, date: new Date().toISOString(), mode: cap.mode, v: 2,
       metrics: res.metrics, m: res.m, sym: res.sym, shape: res.shape, smile: res.smile, resting: res.resting, X: res.X, quality: res.quality,
-      hair: res.hair, skin: res.skin,
-      stills: { front: !!front, left: !!cap.stills.left, right: !!cap.stills.right, smile: !!cap.stills.smile, hair: !!cap.stills.hair, frontSize: front ? [front.canvas.width, front.canvas.height] : null },
+      hair: res.hair, skin: res.skin, features: res.features, detailKey: res.detailKey, lm: res.lm,
+      stills: { front: !!front, left: !!cap.stills.left, right: !!cap.stills.right, smile: !!cap.stills.smile, hair: !!cap.stills.hair, close: res.detailKey === 'close', frontSize: front ? [front.canvas.width, front.canvas.height] : null },
       answers: {}, posture: latestPosture(),
     };
-    const blobs = { front: front?.blob, left: cap.stills.left?.blob, right: cap.stills.right?.blob, smile: cap.stills.smile?.blob, hair: cap.stills.hair?.blob };
+    const blobs = { front: front?.blob, left: cap.stills.left?.blob, right: cap.stills.right?.blob, smile: cap.stills.smile?.blob, hair: cap.stills.hair?.blob, close: res.detailKey === 'close' ? cap.stills.close?.blob : null };
     for (const [k, b] of Object.entries(blobs)) if (b) await putBlob(`${id}:${k}`, b);
     await putScan(scan);
     busyStage('plan', 1);
@@ -201,6 +204,8 @@ async function showScan(scan) {
   const plan = buildPlan(scan, a);
   $('scan-intro').hidden = true;
   renderReport($('report'), scan, plan, scans, {
+    answers: a,
+    guide: tab => openStudio(scan, tab === 'shave' ? 'shave' : 'brows', a),
     new: () => { destroyReport(); $('report').innerHTML = ''; current = null; showIntro(); scrollTo(0, 0); },
     coach: async () => {
       const ans = await coach(scan, 'full', a);
@@ -269,10 +274,15 @@ async function boot() {
   initPlayer();
   initExercise();
   initTrain(() => { const a = { ...(profile() || {}), ...(current?.answers || {}) }; delete a._partial; return a; });
+  initAsk(() => {
+    const a = { ...(profile() || {}), ...(current?.answers || {}) }; delete a._partial;
+    let plan = null; try { plan = current ? buildPlan(current, a) : null; } catch {}
+    return { scan: current, a, plan };
+  }, () => show('scan'));
   try { scans = await allScans(); } catch { scans = []; }
   if (scans.length) await showScan(scans[0]); else showIntro();
   let tab = 'scan'; try { tab = sessionStorage.getItem('glow.tab') || 'scan'; } catch {}
-  show(tab === 'train' ? 'train' : 'scan', { scroll: false });
+  show(['train', 'ask'].includes(tab) ? tab : 'scan', { scroll: false });
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     let had = !!navigator.serviceWorker.controller;   // the very first install takes over without a reload
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) reloadWhenFree(); had = true; });

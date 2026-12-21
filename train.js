@@ -115,9 +115,9 @@ function previewSession(id) {
 // How a part of a session reads on its card, and the dose line for a move in it.
 function partHead(p) {
   if (p.kind === 'circuit') return `${p.rounds} rounds, back to back · ${p.rest} s rest between rounds${p.scheme && SCHEMES[p.scheme]?.head ? ` · ${SCHEMES[p.scheme].head}` : ''}`;
-  if (p.kind === 'challenge') return p.best ? `one all-out set · your record: ${p.best}` : 'one all-out set · your first record';
+  if (p.kind === 'challenge') return p.best ? `one best set, smooth reps only · your record: ${p.best}` : 'one best set, smooth reps only · your first record';
   if (p.kind === 'warm' || p.kind === 'cool') return `about ${Math.max(1, Math.round(p.moves.reduce((t, mv) => t + mv.n * (mv.sides ? 2 : 1), 0) / 60))} min, no breaks`;
-  if (p.kind === 'finisher') return p.moves.length > 1 ? 'back to back, then you\'re done with the hard part' : 'one all-out set';
+  if (p.kind === 'finisher') return p.moves.length > 1 ? 'back to back, then you\'re done with the hard part' : 'one set, smooth reps only';
   if (p.kind === 'flow') return 'back to back';
   return p.rounds > 1 ? `${p.rounds} sets · ${p.rest} s rest` : '';
 }
@@ -179,7 +179,7 @@ ${ses.parts.map(p => `<div class="sess-part"><h4>${esc(p.name)}<small>${esc(part
     <figure><figcaption>Neck size</figcaption>${line(neckT, { unit: ' cm' })}</figure>
     <figure><figcaption>Head-forward angle</figcaption>${line(fhaT, { unit: '°', goodUp: false })}</figure>
     ${[...new Set((st.recLog || []).map(r => r.id))].filter(id => MOVES[id]).map(id => `<figure><figcaption>Record attempts: ${esc(MOVES[id].name.toLowerCase())} · best ${st.rec?.[id] || 0}</figcaption>${line((st.recLog || []).filter(r => r.id === id).map(r => ({ v: r.n, label: shortDate(r.date) })), { unit: '' })}</figure>`).join('')}</div>
-    ${(st.recLog || []).length ? '' : '<p class="muted small">Every third neck session ends with a record attempt: one all-out set of the main lift. Your records show up here.</p>'}
+    ${(st.recLog || []).length ? '' : '<p class="muted small">Every third neck session ends with a record attempt: as many smooth reps of the main lift as you can, stopping at the first shaky one. Your records show up here.</p>'}
   </section>
   <section class="tests"><h2>Tests ${testDue ? '<span class="tag">due</span>' : ''}</h2><p class="muted">Every 2 weeks. They show the changes a mirror can't.</p>
     <div class="test"><h3>1 · Neck-flexor hold</h3><p>Lie on your back, knees bent. Tuck your chin, lift your head 2 cm, and hold as long as you can with your chin tucked. Stop when the chin pokes up or your head drops.${dnfT.length ? ` Best: <b>${Math.max(...dnfT.map(x => x.v))} s</b>.` : ''} Typical adults reach 30–40 s.</p>

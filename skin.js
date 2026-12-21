@@ -16,7 +16,7 @@ export function lab(r, g, b) {
 }
 
 // Box blur of a w×h float image, radius r (two passes ≈ gaussian-ish).
-function boxBlur(src, w, h, r) {
+export function boxBlur(src, w, h, r) {
   if (r < 1) return Float32Array.from(src);
   const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
@@ -41,7 +41,7 @@ function boxBlur(src, w, h, r) {
   }
   return out;
 }
-const blur2 = (s, w, h, r) => boxBlur(boxBlur(s, w, h, r), w, h, r);
+export const blur2 = (s, w, h, r) => boxBlur(boxBlur(s, w, h, r), w, h, r);
 
 // Zones: centre from landmarks, ellipse size as a fraction of face width.
 function zones(P, fw) {

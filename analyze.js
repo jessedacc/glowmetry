@@ -1,6 +1,7 @@
 // Turns a capture into a scan: hair, then the heavy geometry in a worker, then skin and posture.
 import { hairSegmenter, poseLandmarker } from './mp.js';
 import { readSkin, readHair, readPosture } from './skin.js';
+import { readFeatures, detailScore, decodeBlob } from './features.js';
 
 const median = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 // Median of several result objects, field by field (numbers only; other values from the first).
@@ -79,7 +80,28 @@ export async function analyze(cap, onStage = () => {}) {
   const skin = reads.length ? medianObj(reads) : null;
   // numbers: median over the stills; zone outlines: from the one photo the report shows
   if (skin) { skin.n = reads.length; skin.still = first; skin.zoneGeom = reads[0].zoneGeom; }
+  // brows and facial hair: from the close-up if it holds more detail, else the straight-on photo the report shows
+  const rnd = P => P.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]);
+  const front = cap.stills.front[skin?.still ?? 0] || cap.stills.front[0], close = cap.stills.close;
+  let detailKey = front ? 'front' : null, features = null;
+  if (close?.P) {
+    let dc = 1, df = 0;
+    try { dc = detailScore(close.canvas, close.P); df = front ? detailScore(front.canvas, front.P) : 0; } catch {}
+    if (dc >= 0.9 * df) detailKey = 'close';
+  }
+  const lm = {};
+  if (front?.P) lm.front = rnd(front.P);
+  if (detailKey === 'close') lm.close = rnd(close.P);
+  const det = detailKey === 'close' ? close : front;
+  if (det) {
+    try {
+      let src = det.canvas;
+      if (det.blob) try { src = await decodeBlob(det.blob); } catch {}
+      features = readFeatures(src, lm[detailKey] || det.P); features.src = detailKey;   // the saved (rounded) landmarks, as the guide uses
+      if (src !== det.canvas) src.width = src.height = 0;
+    } catch { features = null; }
+  }
   onStage('skin', 1);
   if (hair && hairAbove10 != null) hair.mm = hairAbove10;
-  return { ...geo, hair, skin };
+  return { ...geo, hair, skin, features, detailKey, lm };
 }
