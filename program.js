@@ -221,7 +221,7 @@ function schemeSeq(sch, m, n, R) {
   const offs = Array.from({ length: R }, (_, i) => Math.round((i - (R - 1) / 2) * 2) * (hold ? 2 : 1));
   return (sch === 'drop' ? offs.reverse() : offs).map(o => clamp(n + o, lo, hi));
 }
-// Record day: one all-out set of the session's main lift. Beat your best, or set your first record.
+// Record day: one best set of the session's main lift (smooth reps only, never to failure). Beat your best, or set your first record.
 function challengePart(id0, { sf, kit, ph, L, st, gentle, hardDay }) {
   let id = id0;
   if (sf.cautious && MOVES[id].risky) id = SWAP[id];

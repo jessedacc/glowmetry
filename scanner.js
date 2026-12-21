@@ -2,6 +2,7 @@
 // Collects ~150 good frames (straight, both turns, chin up/down, smile, hair back) and the best still photos.
 import { faceLandmarker } from './mp.js';
 import { framePose } from './measure.js';
+import { detailScore } from './features.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -30,12 +31,12 @@ const smileOf = bs => ((bs.mouthSmileLeft || 0) + (bs.mouthSmileRight || 0)) / 2
 const neutralOf = bs => smileOf(bs) < 0.32 && (bs.jawOpen || 0) < 0.14 && (bs.eyeBlinkLeft || 0) < 0.45 && (bs.eyeBlinkRight || 0) < 0.45;
 
 // Crop a still around the face (generous margin) and keep its landmarks in crop coordinates.
-function cropStill(src, fr, margin = 0.75) {
+function cropStill(src, fr, margin = 0.75, cap = 1400) {
   const { x0, y0, x1, y1 } = fr.box, w = x1 - x0, h = y1 - y0;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - 0.08 * h;
   const sw = Math.min(fr.W, w * (1 + 2 * margin)), sh = Math.min(fr.H, h * (1 + 2 * margin) * 1.05);
   const sx = Math.round(clamp(cx - sw / 2, 0, fr.W - sw)), sy = Math.round(clamp(cy - sh / 2, 0, fr.H - sh));
-  const k = Math.min(1, 1400 / Math.max(sw, sh));
+  const k = Math.min(1, cap / Math.max(sw, sh));
   const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
   c.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
   const P = fr.p3.map(q => [(q[0] - sx) * k, (q[1] - sy) * k, q[2] * k]);
@@ -68,6 +69,7 @@ export const STEPS = [
   { id: 'up', title: 'Tilt your chin up', say: 'Back to the middle, and slowly tilt your chin up.', short: 'Up', axis: 'pitch', dir: 1, b: buckets(6, 24, 3), per: 4, kind: 'sweep' },
   { id: 'down', title: 'Tilt your chin down', say: 'And slowly down.', short: 'Down', axis: 'pitch', dir: -1, b: buckets(6, 22, 3), per: 4, kind: 'sweep' },
   { id: 'smile', title: 'Big natural smile', say: 'Look at the camera and give a big, natural smile.', short: 'Smile', need: 14, kind: 'smile' },
+  { id: 'close', title: 'Lean in close', say: 'Now lean in towards the phone until your face fills the screen. Look straight at it, relax, lips together. This one is for your brows, lips and skin detail.', short: 'Close-up', need: 10, kind: 'close', optional: true },
   { id: 'hair', title: 'Push your hair back', say: 'Last one. Push your hair back off your forehead and look straight ahead. Or tap skip.', short: 'Hairline', need: 10, kind: 'hold', optional: true },
 ];
 
@@ -77,7 +79,7 @@ export class LiveScan {
   async start() {
     this.stopped = false;
     const v = $('cam-v');
-    this.frames = []; this.smiles = []; this.hairs = []; this.stills = { front: [], left: null, right: null, smile: null, hair: [] };
+    this.frames = []; this.smiles = []; this.hairs = []; this.stills = { front: [], left: null, right: null, smile: null, hair: [], close: [] };
     this.step = -1; this.prev = null; this.lastT = 0; this.light = null; this.lightT = 0; this.goodSince = 0; this.msg = ''; this.msgT = 0; this.stepT = 0;
     this.lm = await faceLandmarker('VIDEO');
     if (this.stopped) return;
@@ -162,14 +164,15 @@ export class LiveScan {
     return { mean: all / 2304, bal: Math.abs(l - r) / (20 * 48), clip: hi / 2304 };
   }
 
-  quality(fr, motion) {
+  quality(fr, motion, close = false) {
     // face width shrinks as the head turns: undo that so turning doesn't read as 'too far'
     const short = Math.min(this.W, this.H), size = fr.fw / Math.max(0.65, Math.cos(fr.yaw * Math.PI / 180)) / short;
     const cx = (fr.box.x0 + fr.box.x1) / 2 / this.W - 0.5, cy = (fr.box.y0 + fr.box.y1) / 2 / this.H - 0.42;
     const L = this.light || { mean: 120, bal: 0, clip: 0 };
     const q = {
       light: L.mean < 70 ? ['bad', 'Too dark: face a window or lamp'] : L.clip > 0.08 ? ['warn', 'Too bright on your face'] : L.bal > 38 ? ['warn', 'Light is from one side: face the light'] : ['ok', 'Light'],
-      dist: size < 0.36 ? ['bad', 'Come a little closer'] : size > 0.78 ? ['bad', 'Move back a little'] : size < 0.42 ? ['warn', 'A bit closer'] : ['ok', 'Distance'],
+      dist: close ? (size < 0.6 ? ['bad', 'Lean in closer'] : size > 1.08 ? ['bad', 'A little further back'] : ['ok', 'Distance'])
+        : size < 0.36 ? ['bad', 'Come a little closer'] : size > 0.78 ? ['bad', 'Move back a little'] : size < 0.42 ? ['warn', 'A bit closer'] : ['ok', 'Distance'],
       centre: Math.abs(cx) > 0.2 || Math.abs(cy) > 0.22 ? ['bad', 'Centre your face in the oval'] : ['ok', 'Centred'],
       still: motion > 0.022 ? ['bad', 'Slower'] : motion > 0.011 ? ['warn', 'Hold steadier'] : ['ok', 'Steady'],
       level: Math.abs(fr.roll) > 12 ? ['warn', 'Keep your head level'] : ['ok', 'Level'],
@@ -201,8 +204,8 @@ export class LiveScan {
     const dyaw = this.prev ? Math.abs(fr.yaw - this.prev.yaw) : 0;
     this.prevPitch = this.prev ? this.prev.pitch : null;
     this.prev = fr;
-    const sweeping = !this.setup && STEPS[this.step]?.kind === 'sweep';
-    const q = this.quality(fr, sweeping ? (dyaw > 6 ? 0.03 : 0) : motion);
+    const sweeping = !this.setup && STEPS[this.step]?.kind === 'sweep', closeStep = !this.setup && STEPS[this.step]?.kind === 'close';
+    const q = this.quality(fr, sweeping ? (dyaw > 6 ? 0.03 : 0) : motion, closeStep);
     this.chips(q);
     const base = q.light[0] !== 'bad' && q.dist[0] !== 'bad' && q.centre[0] !== 'bad';
     if (this.setup) {
@@ -257,6 +260,21 @@ export class LiveScan {
       }
       // done when every bucket is filled, or all but the furthest after a fair try
       if (done === s.b.length || (done >= s.b.length - 1 && this.fill[s.b.length - 1] < s.per && t - this.stepT > 12000)) { this.next(); return; }
+    } else if (s.kind === 'close') {
+      // high-detail stills only (not used for the 3D measurements: the distance is different)
+      const straight = Math.abs(fr.yaw) < 7 && Math.abs(fr.pitch) < 8;
+      if (q.dist[0] === 'bad') hint = q.dist[1];
+      else if (!straight) hint = 'Look straight at the camera';
+      else if (!neutral) hint = sm >= 0.32 ? 'Relax your face, no smile' : 'Keep your eyes open, mouth closed';
+      if (base && straight && neutral && motion < 0.012 && Math.abs(fr.roll) < 12) {
+        this.got++;
+        const score = Math.abs(fr.yaw) + Math.abs(fr.pitch) + motion * 400, pool = this.stills.close;
+        if (this.got % 3 === 1 && (pool.length < 3 || score < pool[pool.length - 1].score)) {
+          pool.push({ score, still: cropStill(this.grab, fr, 0.22, 1800) }); pool.sort((a, b) => a.score - b.score); while (pool.length > 3) drop(pool.pop().still);
+        }
+      }
+      this.ring(this.got / s.need);
+      if (this.got >= s.need) { this.next(); return; }
     } else if (s.kind === 'smile') {
       const straight = Math.abs(fr.yaw) < 9 && Math.abs(fr.pitch) < 10;
       if (sm < 0.5) hint = 'Bigger smile!'; else if (!straight) hint = 'Look at the camera';
@@ -304,6 +322,11 @@ export class LiveScan {
     blobs.smile = await keepStill('smile', st.smile);
     st.hair.sort((a, b) => a.score - b.score);
     blobs.hair = st.hair.length ? await keepStill('hair', st.hair[0].still) : null;
+    // the sharpest close-up (focus and motion blur matter more than the pose this near)
+    let close = null, best = -1;
+    for (const c of st.close) { let d = 0; try { d = detailScore(c.still.canvas, c.still.P); } catch {} if (d > best) { best = d; close = c.still; } }
+    for (const c of st.close) if (c.still !== close) drop(c.still);
+    blobs.close = close ? await keepStill('close', close) : null;
     this.onDone?.({ mode: 'live', frames: this.frames, smiles: this.smiles, stills: blobs, W: this.W, H: this.H, hairStep: !!st.hair.length });
   }
 }
@@ -344,7 +367,7 @@ async function loadImage(file) {
 }
 export async function photoScan(files, onEach) {
   const lm = await faceLandmarker('IMAGE');
-  const frames = [], smiles = [], stills = { front: [], left: null, right: null, smile: null, hair: null }, skipped = [];
+  const frames = [], smiles = [], stills = { front: [], left: null, right: null, smile: null, hair: null, close: null }, skipped = [];
   let loose = null;
   let i = 0;
   for (const file of files) {
@@ -361,7 +384,12 @@ export async function photoScan(files, onEach) {
     if (!neutralOf(fr.bs)) { skipped.push(file.name); c.width = 0; continue; }
     frames.push(f);
     const still = cropStill(c, fr, Math.abs(fr.yaw) > 15 ? 0.6 : 0.75), score = Math.abs(fr.yaw) + Math.abs(fr.pitch);
-    if (Math.abs(fr.yaw) < 8 && Math.abs(fr.pitch) < 9) { stills.front.push({ score, still }); stills.front.sort((a, b) => a.score - b.score); if (stills.front.length > 3) stills.front.length = 3; }
+    if (Math.abs(fr.yaw) < 8 && Math.abs(fr.pitch) < 9) {
+      stills.front.push({ score, still }); stills.front.sort((a, b) => a.score - b.score); if (stills.front.length > 3) stills.front.length = 3;
+      // a selfie where the face fills most of the photo gives the most brow and lip detail
+      const fill = fr.fw / Math.min(c.width, c.height);
+      if (fill > 0.5 && (!stills.close || fill > stills.close.fill)) { drop(stills.close?.still); stills.close = { fill, still: cropStill(c, fr, 0.22, 1800) }; }
+    }
     else if (fr.yaw > 15 && (!stills.left || Math.abs(fr.yaw - 32) < Math.abs(stills.left.yaw - 32))) stills.left = still;
     else if (fr.yaw < -15 && (!stills.right || Math.abs(fr.yaw + 32) < Math.abs(stills.right.yaw + 32))) stills.right = still;
     // a nearly straight photo stands in for the straight-on one if there's no better
@@ -374,5 +402,6 @@ export async function photoScan(files, onEach) {
   for (const s of stills.front.slice(0, 3)) out.front.push({ ...s.still, blob: await toBlob(s.still.canvas) });
   for (const k of ['left', 'right', 'smile']) out[k] = stills[k] ? { ...stills[k], blob: await toBlob(stills[k].canvas) } : null;
   out.hair = null;
+  out.close = stills.close ? { ...stills.close.still, blob: await toBlob(stills.close.still.canvas) } : null;
   return { mode: 'photos', frames, smiles, stills: out, skipped, fovK: null };
 }

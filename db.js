@@ -47,6 +47,6 @@ export const ls = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
-export const KEYS = { profile: 'glow.profile.v2', settings: 'glow.settings.v2', train: 'glow.train.v2', log: 'glow.trainlog.v2', tests: 'glow.tests.v2', habits: 'glow.habits.v2' };
+export const KEYS = { profile: 'glow.profile.v2', settings: 'glow.settings.v2', train: 'glow.train.v2', log: 'glow.trainlog.v2', tests: 'glow.tests.v2', habits: 'glow.habits.v2', asks: 'glow.asks.v1' };
 // Keys from the first version of the app (cleared by "Delete everything").
 export const OLD_KEYS = ['glowmetry.scans.v1', 'glowmetry.ticks.v1', 'glowmetry.style.v1', 'glowmetry.grow.v1', 'glowmetry.face.v1', 'glowmetry.sleep.v1', 'glowmetry.train.v1', 'glowmetry.sound.v1'];

@@ -4,6 +4,7 @@ import { ZONE_NAMES } from './skin.js';
 import { QUESTIONS, SECTIONS, answerLabel } from './coach.js';
 import { mountFace3D } from './face3d.js';
 import { getBlob, ls, KEYS } from './db.js';
+import { atlasHtml, mountAtlas } from './atlas.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const r1 = v => Math.round(v * 10) / 10;
@@ -141,12 +142,14 @@ export function renderReport(el, scan, plan, all, handlers) {
   ${a._partial || !Object.keys(a).length ? `<div class="nudge"><p><b>Finish the questions</b> for a plan that fits you: hair type, skin, sleep, training safety.</p><button class="primary" data-act="coach">Answer the questions</button></div>` : ''}
   <h2 class="wins-h">Your biggest wins</h2><ol class="wins">${wins}</ol>
   <div class="rep-actions"><button class="primary" data-act="new">New scan</button><button class="ghost" data-act="coach">${Object.keys(a).length ? 'Change answers' : 'Answer questions'}</button></div>
+  <div class="rep-actions rep-guides"><button class="ghost" data-guide="brows">Brow guide</button><button class="ghost" data-guide="shave">Shave guide</button></div>
 </div></section>
-<nav class="rep-nav" aria-label="Report sections"><a href="#r-plan">Plan</a><a href="#r-habits">Daily</a><a href="#r-face">3D face</a><a href="#r-measure">Measurements</a><a href="#r-skin">Skin</a><a href="#r-smile">Smile</a><a href="#r-profile">Profile</a><a href="#r-skip">Skip these</a><a href="#r-acc">Accuracy</a><a href="#r-hist">History</a></nav>
+<nav class="rep-nav" aria-label="Report sections"><a href="#r-plan">Plan</a><a href="#r-feat">Features</a><a href="#r-habits">Daily</a><a href="#r-face">3D face</a><a href="#r-measure">Measurements</a><a href="#r-skin">Skin</a><a href="#r-smile">Smile</a><a href="#r-profile">Profile</a><a href="#r-skip">Skip these</a><a href="#r-acc">Accuracy</a><a href="#r-hist">History</a></nav>
 <div class="wrap rep-body">
   <section id="r-plan"><h2>Your plan</h2><p class="muted">Most important first. Tap a section to open it.</p>
   ${plan.sections.map((s, i) => `<details class="plan" id="p-${s.id}" ${i < 2 ? 'open' : ''}><summary><h3>${esc(s.title)}</h3><p>${esc(s.lead)}</p></summary><div class="pcs">${s.cards.map(card).join('')}</div></details>`).join('')}
   </section>
+  <section id="r-feat"><h2>Feature by feature</h2><p class="muted">Every part of your face on your own photo (flipped like a mirror): what the scan sees, and what you can safely do about it.</p><div id="atlas">${atlasHtml(scan, handlers.answers || a, plan)}</div></section>
   <section id="r-habits"><h2>Daily checklist</h2>${habitsPanel(plan)}</section>
   <section id="r-face"><h2>Your face in 3D</h2><p class="muted">Rebuilt from every angle of your scan. Drag to turn it.</p>
     <div class="f3"><canvas id="f3d" class="f3d" aria-label="3D model of your face, rotating"></canvas><div class="f3-btns"><button class="mini" data-view="front">Front</button><button class="mini" data-view="side">Side</button><button class="mini" data-view="spin">Spin</button></div></div>
@@ -208,6 +211,22 @@ export function renderReport(el, scan, plan, all, handlers) {
     const fig = el.querySelector('#skin-fig .ph'); if (fig) fig.textContent = 'Photo not saved.';
   })();
 
+  // feature thumbnails (older scans get their brow and facial-hair reads here, once)
+  const atlasEl = el.querySelector('#atlas');
+  mountAtlas(atlasEl, scan, { getBlob }).then(changed => {
+    if (!changed || !atlasEl.isConnected) return;
+    atlasEl.innerHTML = atlasHtml(scan, handlers.answers || a, plan);
+    mountAtlas(atlasEl, scan, { getBlob });
+  }).catch(() => {});
+  // guides and in-page links (delegated: the feature list can be redrawn)
+  if (el._gh) el.removeEventListener('click', el._gh);
+  el._gh = e => {
+    const g = e.target.closest('[data-guide]');
+    if (g) { handlers.guide?.(g.dataset.guide); return; }
+    const l = e.target.closest('a.at-link');
+    if (l) { const t = el.querySelector(l.getAttribute('href')); if (t) { e.preventDefault(); if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+  };
+  el.addEventListener('click', el._gh);
   // interactions
   el.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => handlers[b.dataset.act]?.()));
   el.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => handlers.open?.(b.dataset.open)));
