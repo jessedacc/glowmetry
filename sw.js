@@ -1,6 +1,6 @@
 // Offline support. App files: network first, so a fresh open always gets the latest version; cached copy when offline.
 // The face models, engine and fonts are pinned versions that never change: cache first, in a cache that survives app updates.
-const APP_CACHE = 'glowmetry-app-v9';
+const APP_CACHE = 'glowmetry-app-v10';
 const PIN_CACHE = 'glowmetry-pinned-v1';
 const APP = ['./', 'index.html', 'app.js', 'scanner.js', 'analyze.js', 'worker.js', 'measure.js', 'mesh.js', 'metrics.js', 'skin.js', 'mp.js', 'db.js',
   'coach.js', 'advice.js', 'report.js', 'face3d.js', 'train.js', 'program.js', 'player.js', 'moves.js', 'rig.js', 'form.js', 'exsheet.js', 'music.js', 'lines.js',
