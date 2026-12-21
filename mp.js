@@ -8,8 +8,9 @@ export const SRC = {
   face: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
   hair: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/1/hair_segmenter.tflite',
   pose: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
+  multi: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite',
 };
-const SIZE = { wasm: 14665716, face: 3758596, hair: 781618, pose: 9398198 };
+const SIZE = { wasm: 14665716, face: 3758596, hair: 781618, pose: 9398198, multi: 16371837 };
 
 const bytes = {};          // url -> Promise<Uint8Array>
 const got = {};            // url -> bytes downloaded so far
@@ -94,6 +95,20 @@ export function poseLandmarker() {
     cache.pose.catch(() => { delete cache.pose; });
   }
   return cache.pose;
+}
+// Clothes, skin and hair in one pass (classes: 0 background, 1 hair, 2 body skin, 3 face skin, 4 clothes, 5 accessories).
+export function clothesSegmenter() {
+  if (!cache.multi) {
+    const keys = ['wasm', 'multi'];
+    cache.multi = (async () => {
+      const [{ ImageSegmenter }, model] = await Promise.all([lib(), fetchBytes('multi', keys)]);
+      return withWasm(fs => ImageSegmenter.createFromOptions(fs, {
+        baseOptions: { modelAssetBuffer: model, delegate: 'CPU' }, runningMode: 'IMAGE', outputCategoryMask: true, outputConfidenceMasks: false,
+      }), keys);
+    })();
+    cache.multi.catch(() => { delete cache.multi; });
+  }
+  return cache.multi;
 }
 export function release(kind) {
   for (const k of Object.keys(cache)) if (k.startsWith(kind)) { cache[k].then(t => t.close?.()).catch(() => {}); delete cache[k]; }

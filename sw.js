@@ -1,6 +1,6 @@
 // Offline support. App files: network first, so a fresh open always gets the latest version; cached copy when offline.
 // The face models, engine and fonts are pinned versions that never change: cache first, in a cache that survives app updates.
-const APP_CACHE = 'glowmetry-app-v8';
+const APP_CACHE = 'glowmetry-app-v9';
 const PIN_CACHE = 'glowmetry-pinned-v1';
 const APP = ['./', 'index.html', 'app.js', 'scanner.js', 'analyze.js', 'worker.js', 'measure.js', 'mesh.js', 'metrics.js', 'skin.js', 'mp.js', 'db.js',
   'coach.js', 'advice.js', 'report.js', 'face3d.js', 'train.js', 'program.js', 'player.js', 'moves.js', 'rig.js', 'form.js', 'exsheet.js', 'music.js', 'lines.js',
@@ -15,7 +15,8 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const pin = await caches.open(PIN_CACHE);
     for (const key of await caches.keys()) {
-      if (key === APP_CACHE || key === PIN_CACHE) continue;
+      // only this app's own old copies: other apps on this site (Glow Coach) keep theirs
+      if (key === APP_CACHE || key === PIN_CACHE || !key.startsWith('glowmetry-app-')) continue;
       // keep model files an older version already downloaded, so nobody downloads them twice
       try {
         const old = await caches.open(key);
@@ -30,6 +31,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = req.url;
+  // Glow Coach (coach/) has its own worker; leave its pages alone
+  if (new URL(url).pathname.startsWith(new URL('coach/', self.registration.scope).pathname)) return;
   if (pinned(url)) {
     e.respondWith(caches.open(PIN_CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok) c.put(req, res.clone());

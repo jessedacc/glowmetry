@@ -1,0 +1,47 @@
+// Glow Coach offline support. App files: network first, so a fresh open always gets the latest version; cached copy when offline.
+// Vision models and the engine are pinned versions that never change: cache first, in the cache Glowmetry also uses.
+const APP_CACHE = 'gcoach-app-v1';
+const PIN_CACHE = 'glowmetry-pinned-v1';
+const APP = ['./', 'index.html', 'app.js', 'store.js', 'data.js', 'ui.js', 'charts.js', 'plan.js', 'train.js', 'figure.js', 'tools.js', 'outfit.js', 'voice.js',
+  'focus.js', 'chat.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  '../mp.js', '../analyze.js', '../skin.js', '../music.js'];
+const PINNED = ['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/', 'https://storage.googleapis.com/mediapipe-models/', 'https://fonts.gstatic.com/'];
+const pinned = url => PINNED.some(p => url.startsWith(p));
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(APP_CACHE).then(c => c.addAll(APP.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const pin = await caches.open(PIN_CACHE);
+    for (const key of await caches.keys()) {
+      if (key === APP_CACHE || !key.startsWith('gcoach-app-')) continue;   // only this app's own old copies
+      try {
+        const old = await caches.open(key);
+        for (const req of await old.keys()) if (pinned(req.url)) { const res = await old.match(req); if (res) await pin.put(req, res); }
+      } catch {}
+      await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = req.url;
+  if (pinned(url)) {
+    e.respondWith(caches.open(PIN_CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) c.put(req, res.clone());
+      return res;
+    }))));
+    return;
+  }
+  if (new URL(url).origin === location.origin || url.startsWith('https://fonts.googleapis.com/')) {
+    // no-cache: always ask the server (a cheap "not modified" when nothing changed), so an update shows on the next open
+    const fresh = new URL(url).origin === location.origin ? fetch(req, { cache: 'no-cache' }) : fetch(req);
+    e.respondWith(fresh.then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(APP_CACHE).then(c => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
+  }
+});

@@ -17,7 +17,7 @@ const settings = () => ({ voice: true, beeps: true, ...(ls.get(KEYS.settings, {}
 const profile = () => ls.get(KEYS.profile, null);
 let current = null, scans = [], working = false;
 
-export const APP_VERSION = '2.3';
+export const APP_VERSION = '2.4';
 
 // ---------- updates ----------
 // A new version takes over right after the app opens or comes back to the front.
